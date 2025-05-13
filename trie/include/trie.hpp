@@ -8,12 +8,10 @@
 #include <memory>
 
 
-template<
-    typename tvalue>
+template<typename tvalue>
 class trie final:
     public associative_container<std::string, tvalue>
 {
-
 private:
 
     struct node
@@ -26,7 +24,6 @@ private:
                 subtrees(alphabet.size()),
                 value(std::nullopt)
         {
-
         }
     };
 

@@ -59,7 +59,7 @@ comments_handler::control_char_iterator::control_char_iterator(
     }
     else
     {
-        _current_value = _stream->get();
+        ++(*this);
     }
 }
 
@@ -93,6 +93,7 @@ comments_handler::control_char_iterator & comments_handler::control_char_iterato
         {
             _single_line_comment_cache+=ch;
 
+            //if control char find
             if (control_char_types_map.contains(
                 _single_line_comment_cache))
             {
