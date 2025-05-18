@@ -2,21 +2,14 @@ cmake_minimum_required(VERSION 3.31)
 project(search_tree)
 add_subdirectory(b_tree)
 
-file(GLOB_RECURSE SOURCES CONFIGURE_DEPENDS
-        src/*.cpp
-)
-
 file(GLOB_RECURSE HEADERS CONFIGURE_DEPENDS
         include/*.hpp
         include/*.h
         include/*.tpp
 )
 
-if(SOURCES)
-    add_library(search_tree ${SOURCES} ${HEADERS})
-else()
-    add_library(search_tree ${HEADERS})
-endif()
+add_library(search_tree ${HEADERS})
+
 
 target_include_directories(search_tree PUBLIC ./include)
 

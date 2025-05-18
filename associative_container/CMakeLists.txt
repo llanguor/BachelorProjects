@@ -2,21 +2,13 @@ cmake_minimum_required(VERSION 3.31)
 project(associative_container)
 add_subdirectory(search_tree)
 
-file(GLOB_RECURSE SOURCES CONFIGURE_DEPENDS
-        src/*.cpp
-)
-
 file(GLOB_RECURSE HEADERS CONFIGURE_DEPENDS
         include/*.hpp
         include/*.h
         include/*.tpp
 )
 
-if(SOURCES)
-    add_library(associative_container ${SOURCES} ${HEADERS})
-else()
-    add_library(associative_container ${HEADERS})
-endif()
+add_library(associative_container ${HEADERS})
 
 target_include_directories(associative_container PUBLIC ./include)
 
