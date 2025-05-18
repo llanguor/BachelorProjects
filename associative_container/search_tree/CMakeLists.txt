@@ -1,6 +1,5 @@
 cmake_minimum_required(VERSION 3.31)
 project(search_tree)
-add_subdirectory(b_tree)
 
 file(GLOB_RECURSE HEADERS CONFIGURE_DEPENDS
         include/*.hpp
@@ -8,13 +7,9 @@ file(GLOB_RECURSE HEADERS CONFIGURE_DEPENDS
         include/*.tpp
 )
 
-add_library(search_tree ${HEADERS})
-
-
+add_library(search_tree include/search_tree.hpp)
 target_include_directories(search_tree PUBLIC ./include)
-
-#target_link_libraries(search_tree PUBLIC trie)
-#target_link_libraries(search_tree PUBLIC tokenizer)
+target_link_libraries(search_tree PUBLIC associative_container)
 
 set_target_properties(
         search_tree PROPERTIES
@@ -25,3 +20,5 @@ set_target_properties(
         CXX_STANDARD 20
         CXX_STANDARD_REQUIRED ON
         CXX_EXTENSIONS OFF)
+
+add_subdirectory(b_tree)

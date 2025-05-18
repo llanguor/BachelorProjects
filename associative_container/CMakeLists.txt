@@ -1,6 +1,5 @@
 cmake_minimum_required(VERSION 3.31)
 project(associative_container)
-add_subdirectory(search_tree)
 
 file(GLOB_RECURSE HEADERS CONFIGURE_DEPENDS
         include/*.hpp
@@ -8,12 +7,8 @@ file(GLOB_RECURSE HEADERS CONFIGURE_DEPENDS
         include/*.tpp
 )
 
-add_library(associative_container ${HEADERS})
-
+add_library(associative_container include/associative_container.hpp)
 target_include_directories(associative_container PUBLIC ./include)
-
-#target_link_libraries(associative_container PUBLIC trie)
-#target_link_libraries(associative_container PUBLIC tokenizer)
 
 set_target_properties(
         associative_container PROPERTIES
@@ -24,3 +19,5 @@ set_target_properties(
         CXX_STANDARD 20
         CXX_STANDARD_REQUIRED ON
         CXX_EXTENSIONS OFF)
+
+add_subdirectory(search_tree)
