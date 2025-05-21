@@ -66,7 +66,7 @@ public:
 
 public:
 
-    virtual size_t elements_count() const = 0;
+    [[nodiscard]] virtual size_t elements_count() const = 0;
 
 public:
 

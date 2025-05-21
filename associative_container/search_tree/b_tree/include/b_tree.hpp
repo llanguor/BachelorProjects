@@ -1,12 +1,10 @@
 #pragma once
 #include <functional>
+#include <memory>
 #include <stack>
 #include "search_tree.hpp"
 
-
-template<
-    typename tkey,
-    typename tvalue>
+template<typename tkey, typename tvalue>
 class b_tree final:
     public search_tree<tkey, tvalue>
 {
@@ -15,181 +13,36 @@ public:
 
     class node final
     {
-        // TODO: здесь могла бы быть Ваша реклама =)
-    };
+    public:
 
-    class iterator final
-    {
+        typename associative_container<tkey,
+            tvalue>::key_value_pair * items; //pair array
 
-    private:
+        node ** subtrees; //subtrees refs array
 
-        std::stack<node *> _path;
+        size_t virtual_size; //count values in array (now)
 
     public:
 
-        explicit iterator(
-            std::stack<node *> const &path):
-                _path(path)
-        {
-            // TODO: ?!
-        }
-
-        iterator &operator++()
-        {
-            // TODO: impl
-
-            return *this;
-        }
-
-        iterator operator++(
-            int)
-        {
-            auto this_copy = *this;
-            ++*this;
-            return this_copy;
-        }
-
-        bool operator==(
-            iterator const &other) const
-        {
-            return !(*this != other);
-        }
-
-        bool operator!=(
-            iterator const &other) const
-        {
-            return !(*this == other);
-        }
-
-        std::tuple<tkey, tvalue &, size_t, size_t> operator*()
-        {
-            // TODO: unmock
-            return std::make_tuple(tkey(), tvalue(), 0, 0);
-        }
-
-    };
-
-    class iterator_const final
-    {
-
-    private:
-
-        iterator _inner;
-
-    public:
-
-        explicit iterator_const(
-            std::stack<node *> const &path):
-                _inner(path)
-        {
-            // TODO: ?!
-        }
-
-        iterator_const &operator++()
-        {
-            ++_inner;
-
-            return *this;
-        }
-
-        iterator_const operator++(
-            int)
-        {
-            auto this_copy = *this;
-            ++*this;
-            return this_copy;
-        }
-
-        bool operator==(
-            iterator_const const &other) const
-        {
-            return !(*this != other);
-        }
-
-        bool operator!=(
-            iterator_const const &other) const
-        {
-            return !(*this == other);
-        }
-
-        std::tuple<tkey, tvalue const &, size_t, size_t> operator*()
-        {
-            // TODO: unmock
-            return std::make_tuple(tkey(), tvalue(), 0, 0);
-        }
-
+        explicit node(
+            typename associative_container<tkey,
+            tvalue>::key_value_pair * items,
+            node ** subtrees):
+            items(items),
+            subtrees(subtrees),
+            virtual_size(0)
+        {}
     };
 
 private:
 
-    size_t _elements_count;
+    node * _root;
+    size_t _elements_count; //summary keys count
+    std::stack<std::pair<node**,int>> _stack;
 
-public:
+    size_t _degree;
+    std::function<bool(tkey const &, tkey const &)> _comparer;
 
-    b_tree(
-        size_t t,
-        std::function<int(tkey const &, tkey const &)> comparer):
-            _elements_count(0)
-    {
-        throw std::exception(); // "not_implemented"
-    }
-
-public:
-
-    void insert(
-        tkey const &key,
-        tvalue const &value) override
-    {
-        throw std::exception();
-
-        ++_elements_count;
-    }
-
-    void insert(
-        tkey const &key,
-        tvalue &&value) override
-    {
-        throw std::exception();
-
-        ++_elements_count;
-    }
-
-    void update(
-        tkey const &key,
-        tvalue const &value) override
-    {
-        throw std::exception();
-    }
-
-    void update(
-        tkey const &key,
-        tvalue &&value) override
-    {
-        throw std::exception();
-    }
-
-    tvalue &obtain(
-        tkey const &key) override
-    {
-        throw std::exception();
-    }
-
-    tvalue dispose(
-        tkey const &key) override
-    {
-        throw std::exception();
-
-        --_elements_count;
-    }
-
-    std::vector<typename associative_container<tkey, tvalue>::key_value_pair> obtain_between(
-        tkey const &lower_bound,
-        tkey const &upper_bound,
-        bool lower_bound_inclusive,
-        bool upper_bound_inclusive) override
-    {
-        throw std::exception();
-    }
 
 public:
 
@@ -200,30 +53,76 @@ public:
 
 public:
 
-    iterator begin() const
-    {
-        std::stack<node *> path;
-        // TODO: initialize stack
+    explicit b_tree(
+        size_t t,
+        std::function<bool(tkey const &, tkey const &)> comparer = std::less<tkey>());
 
-        return iterator(path);
-    }
+private:
 
-    iterator end() const
-    {
-        return iterator(std::stack<node *>());
-    }
+    void obtain_node(
+        tkey const &key);
 
-    iterator_const cbegin() const
-    {
-        std::stack<node *> path;
-        // TODO: initialize stack
+public:
 
-        return iterator_const(path);
-    }
+    void insert(
+        tkey const &key,
+        tvalue const &value) override;
 
-    iterator_const cend() const
-    {
-        return iterator_const(std::stack<node *>());
-    }
+    void insert(
+        tkey const &key,
+        tvalue &&value) override;
 
+    void update(
+        tkey const &key,
+        tvalue const &value) override;
+
+    void update(
+        tkey const &key,
+        tvalue &&value) override;
+
+    tvalue &obtain(
+        tkey const &key) override;
+
+    tvalue dispose(
+        tkey const &key) override;
+
+    std::vector<typename associative_container<tkey, tvalue>::key_value_pair> obtain_between(
+        tkey const &lower_bound,
+        tkey const &upper_bound,
+        bool lower_bound_inclusive,
+        bool upper_bound_inclusive) override;
+
+public:
+
+    class iterator;
+
+    class iterator_const;
+
+public:
+
+    iterator begin() const;
+
+    iterator end() const;
+
+    iterator_const cbegin() const;
+
+    iterator_const cend() const;
+
+public:
+
+    b_tree(
+        b_tree const &other);
+
+    b_tree &operator=(
+        b_tree const &other);
+
+    b_tree (
+        b_tree && other) noexcept;
+
+    b_tree &operator=(
+        b_tree && other) noexcept;
+
+    ~b_tree() noexcept;
 };
+
+#include "b_tree.tpp"
