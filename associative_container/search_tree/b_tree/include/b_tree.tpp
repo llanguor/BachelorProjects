@@ -6,7 +6,7 @@
 #pragma region Constructors
 
 template<typename tkey, typename tvalue>
-b_tree<tkey, tvalue>::b_tree(size_t t, std::function<bool(tkey const &, tkey const &)> comparer):
+b_tree<tkey, tvalue>::b_tree(size_t t, std::function<int(tkey const &, tkey const &)> comparer):
     _root(nullptr),
     _elements_count(0),
     _comparer(comparer)
@@ -26,17 +26,140 @@ b_tree<tkey, tvalue>::b_tree(size_t t, std::function<bool(tkey const &, tkey con
 template<typename tkey, typename tvalue>
 void b_tree<tkey, tvalue>::insert(tkey const &key, tvalue const &value)
 {
-    throw std::exception();
-
-    ++_elements_count;
+    insert(key, tvalue(value));
 }
 
 template<typename tkey, typename tvalue>
 void b_tree<tkey, tvalue>::insert(tkey const &key, tvalue &&value)
 {
-    throw std::exception();
 
-    ++_elements_count;
+    //if tree empty
+    if (_root == nullptr)
+    {
+        _root = new node(_degree*2-1);
+        _root->items[_root->virtual_size].value = std::move(value);
+        _root->items[_root->virtual_size].key = std::move(key);
+        ++_root->virtual_size;
+        ++_elements_count;
+        return;
+    }
+
+    obtain_node(key);
+
+    //if key already contains
+    if (_stack.top().second >= 0)
+    {
+        (*_stack.top().first)->items[_stack.top().second].value = std::move(value);
+        ++_elements_count;
+        return;
+    }
+
+    tkey insert_key = std::move(key);
+    tvalue insert_value = std::move(value);
+    node * insert_left_node = nullptr;
+    node * insert_right_node = nullptr;
+
+
+
+
+    //////////////ПРОБЛЕМА: Если вставляется ключ, который пришел из прошлой итерации,
+    //то выбирается правая граница.
+    //Проблема: в таком случае тут нету "дырки". Все сплошняком. Ключ живет отдельно.
+    while (!_stack.empty())
+    {
+
+        auto current_node = *_stack.top().first;
+        auto insert_index = -_stack.top().second-1;
+        _stack.pop();
+
+        //if there is still space in the array
+        if (current_node->virtual_size < _degree*2-1)
+        {
+            //Хватает места. Значит
+            //1. Вставить по возрастанию
+            //2. Левую ветку оставить как есть
+            //3. Правую ветку записать как указатель на правую часть бывшего разделения
+            //Но. Если это root то надо создавать уже новую ветку
+
+            for (int i = current_node->virtual_size; i > insert_index; --i)
+            {
+                current_node->items[i] = std::move(current_node->items[i-1]);
+                current_node->subtrees[i+1] = current_node->subtrees[i];
+                //Правые сдвигаются. У вставляемого элемента остается правая ветка пустая (точнее в ней старый указатель пока что)
+            }
+
+            current_node->items[insert_index].key = std::move(insert_key);
+            current_node->items[insert_index].value = std::move(insert_value);
+            current_node->subtrees[insert_index] = insert_left_node;
+            current_node->subtrees[insert_index+1] = insert_right_node;
+            ++current_node->virtual_size;
+            ++_elements_count;
+            return;
+        }
+
+        //no more space in array
+        int middle_index = current_node->virtual_size / 2;
+        if (insert_index < middle_index) --middle_index;
+        tkey middle_key = std::move(current_node->items[middle_index].key);
+        tvalue middle_value = std::move(current_node->items[middle_index].value);
+        node * middle_left_node = current_node;
+        node * middle_right_node =  new node(_degree*2-1);
+
+        middle_right_node->subtrees[0] = std::move(current_node->subtrees[middle_index+1]);
+        for (int i = middle_index+1; i<current_node->virtual_size; ++i)
+        {
+            //if value must be inserted in right side
+            if (insert_index == i)
+            {
+                middle_right_node->items[middle_right_node->virtual_size].key = std::move(insert_key);
+                middle_right_node->items[middle_right_node->virtual_size].value = std::move(insert_value);
+                middle_right_node->subtrees[middle_right_node->virtual_size] = insert_left_node; //НЕ НУЖНО??? ВЕРНО КОПИРУЕТСЯ ВРОДЕ
+                middle_right_node->subtrees[middle_right_node->virtual_size+1] = insert_right_node;
+                ++middle_right_node->virtual_size;
+            }
+
+            middle_right_node->items[middle_right_node->virtual_size] = std::move(current_node->items[i]);
+            middle_right_node->subtrees[middle_right_node->virtual_size+1] = std::move(current_node->subtrees[i+1]);
+            ++middle_right_node->virtual_size;
+        }
+
+        current_node->virtual_size = middle_index;
+
+        //if value must be inserted in left side
+        if (insert_index<=middle_index)
+        {
+            ++current_node->virtual_size;
+            //--middle_index;
+            for (int i=middle_index; i>insert_index; --i)
+            {
+                current_node->items[i] = std::move(current_node->items[i-1]);
+                current_node->subtrees[i+1] = std::move(current_node->subtrees[i]);
+            }
+
+            current_node->items[insert_index].key = std::move(insert_key);
+            current_node->items[insert_index].value = std::move(insert_value);
+            current_node->subtrees[insert_index] = insert_left_node; //НЕ НУЖНО??? ВЕРНО КОПИРУЕТСЯ ВРОДЕ
+            current_node->subtrees[insert_index+1] = insert_right_node;
+        }
+
+
+        //if insert_index == middle index or after < and >
+        insert_key = std::move(middle_key);
+        insert_value = std::move(middle_value);
+        insert_left_node = middle_left_node;
+        insert_right_node = middle_right_node;
+
+    }
+
+
+    _root = new node(_degree*2-1);
+    _root->virtual_size = 1;
+    _root->items[0].key = std::move(insert_key);
+    _root->items[0].value = std::move(insert_value);
+    _root->subtrees[0] = std::move(insert_left_node);
+    _root->subtrees[1] = std::move(insert_right_node);
+
+
 }
 
 template<typename tkey, typename tvalue>
@@ -54,53 +177,81 @@ void b_tree<tkey, tvalue>::update(tkey const &key, tvalue &&value)
 template<typename tkey, typename tvalue>
 void b_tree<tkey, tvalue>::obtain_node(tkey const &key)
 {
-    auto current = _root;
-    if (current == nullptr)
+    while (!_stack.empty())
     {
-        return;
+        _stack.pop();
     }
 
-    int start_index = 0;
-    int end_index = current->virtual_size - 1;
+    auto ** current = &_root;
 
-    while (start_index != end_index)
+    while (*current != nullptr)
     {
-        int current_index = start_index + (end_index - start_index) / 2;
-        if (key == current->items[current_index].key)
+
+        auto v = (*current)->virtual_size;
+
+        auto i = dichotomous_upper_bound_search(
+            (*current)->items,
+            (*current)->virtual_size,
+            key);
+
+        _stack.emplace(current, i);
+
+        if (i >= 0)
         {
-            ////
             return;
-        }
-        else if (key < current->items[current_index].key)
-        {
-            end_index = current_index-1;
         }
         else
         {
-            start_index = current_index+1;
+            current = &(*current)->subtrees[-i-1];
+        }
+    }
+}
+
+template<typename tkey, typename tvalue>
+int b_tree<tkey, tvalue>::dichotomous_upper_bound_search(
+    typename associative_container<tkey, tvalue>::key_value_pair * array,
+    int array_size,
+    tkey const &key)
+{
+    int start_index = 0;
+    int end_index = array_size;
+
+    while (start_index < end_index)
+    {
+        int middle_index = start_index + (end_index - start_index) / 2;
+
+        if (_comparer(key, array[middle_index].key) > 0)
+        {
+            start_index = middle_index + 1;
+        }
+        else
+        {
+            end_index = middle_index;
         }
     }
 
-    //в стек. если найдено то с + иначе с -
-
+    if (start_index < array_size && _comparer(array[start_index].key, key)==0)
+    {
+        return start_index;
+    }
+    else
+    {
+        return -start_index-1;
+    }
 }
 
 template<typename tkey, typename tvalue>
 tvalue & b_tree<tkey, tvalue>::obtain(tkey const &key)
 {
     obtain_node(key);
-    if (_stack.empty())
+
+    if (_stack.empty() || _stack.top().second < 0)
     {
         throw std::out_of_range(
             std::format("b_tree::obtain: key {} not found", key));
     }
 
-
-
-
-///
-
-    return _stack.top();
+    return (*_stack.top().first)->items[_stack.top().second].value;
 }
 
 template<typename tkey, typename tvalue>

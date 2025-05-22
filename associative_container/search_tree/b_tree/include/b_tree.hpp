@@ -16,22 +16,39 @@ public:
     public:
 
         typename associative_container<tkey,
-            tvalue>::key_value_pair * items; //pair array
+            tvalue>::key_value_pair * items;
 
-        node ** subtrees; //subtrees refs array
+        node ** subtrees;
 
-        size_t virtual_size; //count values in array (now)
+        size_t virtual_size;
 
     public:
 
         explicit node(
-            typename associative_container<tkey,
-            tvalue>::key_value_pair * items,
+            typename associative_container<tkey,tvalue>::key_value_pair * items,
             node ** subtrees):
             items(items),
             subtrees(subtrees),
             virtual_size(0)
         {}
+
+        explicit node(size_t const size):
+            virtual_size(0)
+        {
+            items = new typename associative_container<tkey, tvalue>::key_value_pair[size];
+            subtrees = new node *[size+1]();
+        }
+
+        node(const node & other) = delete;
+        node & operator=(const node & other) = delete;
+        node(node && other) noexcept = delete;
+        node & operator=(node && other) noexcept = delete;
+
+        ~node()
+        {
+            delete[] items;
+            delete[] subtrees;
+        }
     };
 
 private:
@@ -41,7 +58,7 @@ private:
     std::stack<std::pair<node**,int>> _stack;
 
     size_t _degree;
-    std::function<bool(tkey const &, tkey const &)> _comparer;
+    std::function<int(tkey const &, tkey const &)> _comparer;
 
 
 public:
@@ -55,11 +72,16 @@ public:
 
     explicit b_tree(
         size_t t,
-        std::function<bool(tkey const &, tkey const &)> comparer = std::less<tkey>());
+        std::function<int(tkey const &, tkey const &)> comparer);
 
 private:
 
     void obtain_node(
+        tkey const &key);
+
+    int dichotomous_upper_bound_search(
+        typename associative_container<tkey,tvalue>::key_value_pair * array,
+        int array_size,
         tkey const &key);
 
 public:

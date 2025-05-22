@@ -1,14 +1,39 @@
 #include <iostream>
-#include "b_tree.hpp";
+#include "b_tree.hpp"
+
+int compare_func(int const & s1, int const & s2)
+{
+    if (s1<s2) return -1;
+    if (s2<s1) return 1;
+    return 0;
+}
 
 int main()
 {
-    auto tree = new b_tree<std::string, int>(3);
+    auto tree = new b_tree<int, int>(2, std::function(compare_func));
+    tree->insert(10, 10);
+    tree->insert(20, 20);
+    tree->insert(30, 30);
+    tree->insert(25, 25);
+    tree->insert(5, 5);
+    tree->insert(15, 15);
+    tree->insert(27, 27);
+    tree->insert(12, 12);
+    tree->insert(24, 24);
+    tree->insert(13, 13);
+    tree->insert(14, 14);
+
+
+
+    auto const v = tree->obtain(10);
+    std::cout << v << std::endl;
+    auto const v2 = tree->obtain(20);
+    std::cout << v2 << std::endl;
+    auto const v3 = tree->obtain(30);
+    std::cout << v3 << std::endl;
+    auto const v4 = tree->obtain(25);
+    std::cout << v4 << std::endl;
     delete tree;
-
 }
 
-int compare(std::string const & s1, std::string const & s2)
-{
-    return s1.compare(s2);
-}
+

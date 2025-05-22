@@ -19,6 +19,8 @@ public:
 
     public:
 
+        key_value_pair() = default;
+
         key_value_pair(
             tkey const &key,
             tvalue const &value):
