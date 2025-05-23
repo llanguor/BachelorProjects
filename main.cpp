@@ -22,17 +22,19 @@ int main()
     tree->insert(24, 24);
     tree->insert(13, 13);
     tree->insert(14, 14);
+    tree->insert(6, 6);
+    tree->insert(7, 7);
 
 
 
-    auto const v = tree->obtain(10);
-    std::cout << v << std::endl;
-    auto const v2 = tree->obtain(20);
-    std::cout << v2 << std::endl;
-    auto const v3 = tree->obtain(30);
-    std::cout << v3 << std::endl;
-    auto const v4 = tree->obtain(25);
-    std::cout << v4 << std::endl;
+    for (auto it = tree->begin(); it != tree->end(); ++it)
+    {
+
+        auto [key, value, v1, v2] = *it;
+        std::cout<< "[" << key << "] = " << value << "\n";
+    }
+
+
     delete tree;
 }
 

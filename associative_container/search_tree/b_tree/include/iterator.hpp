@@ -1,5 +1,5 @@
 #pragma once
-#include "b_tree.hpp"
+#include <filesystem>
 
 template<typename tkey, typename tvalue>
 class b_tree<tkey, tvalue>::iterator final
@@ -7,48 +7,24 @@ class b_tree<tkey, tvalue>::iterator final
 
 private:
 
-    std::stack<node *> _path;
+    std::stack<std::pair<node*,int>> _path;
+
+    int _item_index;
 
 public:
 
     explicit iterator(
-        std::stack<node *> const &path):
-            _path(path)
-    {
-        // TODO: ?!
-    }
+        std::stack<std::pair<node*,int>> const &path);
 
-    iterator &operator++()
-    {
-        // TODO: impl
+    iterator &operator++();
 
-        return *this;
-    }
+    iterator operator++(int);
 
-    iterator operator++(
-        int)
-    {
-        auto this_copy = *this;
-        ++*this;
-        return this_copy;
-    }
+    bool operator==(iterator const &other) const;
 
-    bool operator==(
-        iterator const &other) const
-    {
-        return !(*this != other);
-    }
+    bool operator!=(iterator const &other) const;
 
-    bool operator!=(
-        iterator const &other) const
-    {
-        return !(*this == other);
-    }
-
-    std::tuple<tkey, tvalue &, size_t, size_t> operator*()
-    {
-        // TODO: unmock
-        return std::make_tuple(tkey(), tvalue(), 0, 0);
-    }
-
+    std::tuple<tkey, tvalue &, size_t, size_t> operator*();
 };
+
+#include "iterator.tpp"

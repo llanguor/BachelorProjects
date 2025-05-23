@@ -1,7 +1,7 @@
 #pragma once
 #include <format>
-
 #include "b_tree.hpp"
+#include "iterator.hpp"
 
 #pragma region Constructors
 
@@ -216,7 +216,7 @@ void b_tree<tkey, tvalue>::obtain_node(tkey const &key)
 template<typename tkey, typename tvalue>
 int b_tree<tkey, tvalue>::dichotomous_upper_bound_search(
     typename associative_container<tkey, tvalue>::key_value_pair * array,
-    int array_size,
+    const int array_size,
     tkey const &key)
 {
     int start_index = 0;
@@ -282,16 +282,15 @@ std::vector<typename associative_container<tkey, tvalue>::key_value_pair> b_tree
 template<typename tkey, typename tvalue>
 typename b_tree<tkey, tvalue>::iterator b_tree<tkey, tvalue>::begin() const
 {
-    std::stack<node *> path;
-    // TODO: initialize stack
-
+    std::stack<std::pair<node*,int>> path;
+    path.push(std::pair(_root,-1));
     return iterator(path);
 }
 
 template<typename tkey, typename tvalue>
 typename b_tree<tkey, tvalue>::iterator b_tree<tkey, tvalue>::end() const
 {
-    return iterator(std::stack<node *>());
+    return iterator( std::stack<std::pair<node*,int>>());
 }
 
 template<typename tkey, typename tvalue>
