@@ -24,7 +24,7 @@ int main()
     tree->insert(14, 14);
     tree->insert(6, 6);
     tree->insert(7, 7);
-
+    tree->insert(8, 8);
 
 
     for (auto it = tree->begin(); it != tree->end(); ++it)

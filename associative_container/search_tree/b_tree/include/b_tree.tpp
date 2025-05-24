@@ -32,8 +32,7 @@ void b_tree<tkey, tvalue>::insert(tkey const &key, tvalue const &value)
 template<typename tkey, typename tvalue>
 void b_tree<tkey, tvalue>::insert(tkey const &key, tvalue &&value)
 {
-
-    //if tree empty
+//if tree empty
     if (_root == nullptr)
     {
         _root = new node(_degree*2-1);
@@ -84,77 +83,83 @@ void b_tree<tkey, tvalue>::insert(tkey const &key, tvalue &&value)
             return;
         }
 
-        // Определяем центральный индекс
+        //no more space in array
         int middle_index = current_node->virtual_size / 2;
-        bool insert_on_left_or_middle = insert_index <= middle_index;
-        bool is_insert_on_middle = insert_index == middle_index;
 
-        if (insert_on_left_or_middle)
+        if (insert_index == middle_index)
         {
-            --middle_index;
-        }
-
-        // Сохраняем "средний" ключ и значение
-        tkey middle_key = std::move(current_node->items[middle_index].key);
-        tvalue middle_value = std::move(current_node->items[middle_index].value);
-
-        // Создаем правый узел
-        node* middle_left_node = current_node;
-        node* middle_right_node = new node(_degree * 2 - 1);
-
-        // Переносим элементы и поддеревья в правый узел
-        for (int i = middle_index + 1; i < current_node->virtual_size; ++i)
-        {
-            if (i == insert_index && !is_insert_on_middle)
+            node * middle_left_node = current_node;
+            node * middle_right_node =  new node(_degree*2-1);
+            middle_right_node->subtrees[0] = std::move(insert_right_node);
+            for (int i = middle_index; i<current_node->virtual_size; ++i)
             {
-                // Вставка идет в правую часть
-                middle_right_node->items[middle_right_node->virtual_size].key = std::move(insert_key);
-                middle_right_node->items[middle_right_node->virtual_size].value = std::move(insert_value);
-                middle_right_node->subtrees[middle_right_node->virtual_size] = insert_left_node;
-                middle_right_node->subtrees[middle_right_node->virtual_size + 1] = insert_right_node;
+                middle_right_node->items[middle_right_node->virtual_size] = std::move(current_node->items[i]);
+                middle_right_node->subtrees[middle_right_node->virtual_size+1] = std::move(current_node->subtrees[i+1]);
                 ++middle_right_node->virtual_size;
             }
 
-            middle_right_node->items[middle_right_node->virtual_size] = std::move(current_node->items[i]);
-            middle_right_node->subtrees[middle_right_node->virtual_size + 1] = std::move(current_node->subtrees[i + 1]);
-            ++middle_right_node->virtual_size;
-        }
+            current_node->virtual_size = middle_index;
+            current_node->subtrees[middle_index] = insert_left_node;
 
-        // Обрезаем левый узел
-        current_node->virtual_size = middle_index;
-
-        // Вставка в левую часть
-        if (insert_on_left_or_middle && !is_insert_on_middle)
-        {
-            ++current_node->virtual_size;
-            for (int i = middle_index; i > insert_index; --i)
-            {
-                current_node->items[i] = std::move(current_node->items[i - 1]);
-                current_node->subtrees[i + 1] = std::move(current_node->subtrees[i]);
-            }
-            current_node->items[insert_index].key = std::move(insert_key);
-            current_node->items[insert_index].value = std::move(insert_value);
-            current_node->subtrees[insert_index] = insert_left_node;
-            current_node->subtrees[insert_index + 1] = insert_right_node;
-        }
-
-        // Обработка случая вставки в середину
-        if (is_insert_on_middle)
-        {
-            current_node->virtual_size = middle_index + 1;
-            current_node->subtrees[middle_index + 1] = insert_left_node;
-            middle_right_node->subtrees[0] = std::move(insert_right_node);
+            insert_left_node = middle_left_node;
+            insert_right_node = middle_right_node;
         }
         else
         {
-            middle_right_node->subtrees[0] = std::move(current_node->subtrees[middle_index + 1]);
+            if (insert_index < middle_index) --middle_index;
+            tkey middle_key = std::move(current_node->items[middle_index].key);
+            tvalue middle_value = std::move(current_node->items[middle_index].value);
+            node * middle_left_node = current_node;
+            node * middle_right_node =  new node(_degree*2-1);
+
+            middle_right_node->subtrees[0] = std::move(current_node->subtrees[middle_index+1]);
+            for (int i = middle_index+1; i <= current_node->virtual_size; ++i)
+            {
+                //if value must be inserted in right side
+                if (insert_index == i)
+                {
+                    middle_right_node->items[middle_right_node->virtual_size].key = std::move(insert_key);
+                    middle_right_node->items[middle_right_node->virtual_size].value = std::move(insert_value);
+                    middle_right_node->subtrees[middle_right_node->virtual_size] = insert_left_node; //НЕ НУЖНО??? ВЕРНО КОПИРУЕТСЯ ВРОДЕ
+                    middle_right_node->subtrees[middle_right_node->virtual_size+1] = insert_right_node;
+                    ++middle_right_node->virtual_size;
+                }
+
+                if (i < current_node->virtual_size)
+                {
+                    middle_right_node->items[middle_right_node->virtual_size] = std::move(current_node->items[i]);
+                    middle_right_node->subtrees[middle_right_node->virtual_size+1] = std::move(current_node->subtrees[i+1]);
+                    ++middle_right_node->virtual_size;
+                }
+            }
+
+            current_node->virtual_size = middle_index;
+
+            //if value must be inserted in left side
+            if (insert_index<=middle_index)
+            {
+                ++current_node->virtual_size;
+                //--middle_index;
+                for (int i=middle_index; i>insert_index; --i)
+                {
+                    current_node->items[i] = std::move(current_node->items[i-1]);
+                    current_node->subtrees[i+1] = std::move(current_node->subtrees[i]);
+                }
+
+                current_node->items[insert_index].key = std::move(insert_key);
+                current_node->items[insert_index].value = std::move(insert_value);
+                current_node->subtrees[insert_index] = insert_left_node; //НЕ НУЖНО??? ВЕРНО КОПИРУЕТСЯ ВРОДЕ
+                current_node->subtrees[insert_index+1] = insert_right_node;
+            }
+
+
+            //if insert_index == middle index or after < and >
             insert_key = std::move(middle_key);
             insert_value = std::move(middle_value);
+            insert_left_node = middle_left_node;
+            insert_right_node = middle_right_node;
         }
 
-        // Подготовка к следующей вставке вверх по дереву
-        insert_left_node = middle_left_node;
-        insert_right_node = middle_right_node;
     }
 
 
@@ -164,7 +169,6 @@ void b_tree<tkey, tvalue>::insert(tkey const &key, tvalue &&value)
     _root->items[0].value = std::move(insert_value);
     _root->subtrees[0] = std::move(insert_left_node);
     _root->subtrees[1] = std::move(insert_right_node);
-
 
 }
 
@@ -284,6 +288,11 @@ typename b_tree<tkey, tvalue>::iterator b_tree<tkey, tvalue>::begin() const
 {
     std::stack<std::pair<node*,int>> path;
     path.push(std::pair(_root,-1));
+    while (path.top().first->subtrees[0]!=nullptr)
+    {
+        path.push(std::pair(path.top().first->subtrees[0], -1));
+    }
+
     return iterator(path);
 }
 

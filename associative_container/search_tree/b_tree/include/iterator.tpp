@@ -9,12 +9,6 @@ b_tree<tkey, tvalue>::iterator::iterator(
 {
     if (_path.empty())
         return;
-
-    while (_path.top().first->subtrees[0]!=nullptr)
-    {
-        _path.push(std::pair(_path.top().first->subtrees[0], -1));
-    }
-
 }
 
 
@@ -37,6 +31,7 @@ typename b_tree<tkey, tvalue>::iterator & b_tree<tkey, tvalue>::iterator::operat
         else
         {
 
+            _path.pop();
             _path.push(std::pair(_path.top().first->subtrees[_item_index+1],  -(_item_index+1)-1 ));
             while (_path.top().first->subtrees[0]!=nullptr)
             {
