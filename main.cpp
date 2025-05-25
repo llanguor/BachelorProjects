@@ -27,6 +27,7 @@ int main()
     tree->insert(8, 8);
 
 
+    std::cout << "COUT" << tree->elements_count() << std::endl;
     for (auto it = tree->begin(); it != tree->end(); ++it)
     {
 

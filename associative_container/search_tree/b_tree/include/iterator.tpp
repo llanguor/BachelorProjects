@@ -19,7 +19,6 @@ typename b_tree<tkey, tvalue>::iterator & b_tree<tkey, tvalue>::iterator::operat
     if (_path.empty())
         return *this;
 
-
     //on last item
     if (_item_index == _path.top().first->virtual_size-1)
     {
@@ -37,7 +36,7 @@ typename b_tree<tkey, tvalue>::iterator & b_tree<tkey, tvalue>::iterator::operat
         return *this;
     }
 
-    //after right subtree returned: up to parent-item
+    //after last right subtree returned: up to parent-item
     if (_item_index == _path.top().first->virtual_size)
     {
         rise_to_first_unfinished();
@@ -57,32 +56,6 @@ typename b_tree<tkey, tvalue>::iterator & b_tree<tkey, tvalue>::iterator::operat
         fall_to_right_subtree();
         return *this;
     }
-
-
-    if (_item_index == _path.top().first->virtual_size ||
-        _item_index == _path.top().first->virtual_size-1 &&
-        _path.top().first->subtrees[_item_index+1] == nullptr
-        )
-    {
-        rise_to_first_unfinished();
-    }
-    else if (_item_index == _path.top().first->virtual_size-1)
-    {
-        fall_to_right_subtree();
-    }
-    else
-    {
-        if (_path.top().first->subtrees[_item_index+1]==nullptr)
-        {
-            ++_item_index;
-        }
-        else
-        {
-            fall_to_right_subtree();
-        }
-    }
-
-    return *this;
 }
 
 

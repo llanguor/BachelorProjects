@@ -54,7 +54,8 @@ public:
 private:
 
     node * _root;
-    size_t _elements_count; //summary keys count
+    size_t _elements_count;
+    bool _is_upsert_allow;
     std::stack<std::pair<node**,int>> _stack;
 
     size_t _degree;
@@ -72,7 +73,8 @@ public:
 
     explicit b_tree(
         size_t t,
-        std::function<int(tkey const &, tkey const &)> comparer);
+        std::function<int(tkey const &, tkey const &)> comparer,
+        bool allow_upsert = true);
 
 private:
 
@@ -83,6 +85,36 @@ private:
         typename associative_container<tkey,tvalue>::key_value_pair * array,
         int array_size,
         tkey const &key);
+
+    void upsert(
+        tkey const &key,
+        tvalue &&value,
+        bool update_allow);
+
+    void insert_left(
+        tkey &insert_key,
+        tkey &insert_value,
+        node *&insert_left_node,
+        node *&insert_right_node,
+        node *&current_node,
+        int & middle_index,
+        int & insert_index);
+
+    void insert_right(
+        tkey &insert_key,
+        tkey &insert_value,
+        node *&insert_left_node,
+        node *&insert_right_node,
+        node *&current_node,
+        int & middle_index,
+        int & insert_index);
+
+    void insert_middle(
+        node *&insert_left_node,
+        node *&insert_right_node,
+        node *&current_node,
+        int & middle_index);
+
 
 public:
 
