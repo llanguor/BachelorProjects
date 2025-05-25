@@ -30,13 +30,23 @@ int main()
     std::cout << "COUT" << tree->elements_count() << std::endl;
     for (auto it = tree->begin(); it != tree->end(); ++it)
     {
-
        auto [key, value, v1, v2] = *it;
         std::cout<< "[" << key << "] = " << value << "\n";
     }
 
+    auto pairs = tree->obtain_between(
+        10,
+        24,
+        true,
+        true);
+
+    for (auto p: pairs)
+    {
+        std::cout<< "[" << p.key << "] = " << p.value << "\n";
+    }
 
     delete tree;
+
 }
 
 

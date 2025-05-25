@@ -8,6 +8,11 @@ template<typename tkey, typename tvalue>
 class b_tree final:
     public search_tree<tkey, tvalue>
 {
+public:
+
+    class iterator;
+
+    class iterator_const;
 
 public:
 
@@ -54,11 +59,11 @@ public:
 private:
 
     node * _root;
-    size_t _elements_count;
-    bool _is_upsert_allow;
+    size_t _elements_count{};
+    bool _is_upsert_allow{};
     std::stack<std::pair<node**,int>> _stack;
 
-    size_t _degree;
+    size_t _degree{};
     std::function<int(tkey const &, tkey const &)> _comparer;
 
 
@@ -115,6 +120,8 @@ private:
         node *&current_node,
         int & middle_index);
 
+    iterator obtain_iterator_near_the_bound(
+        tkey const &bound);
 
 public:
 
@@ -148,9 +155,12 @@ public:
 
 public:
 
-    class iterator;
+    std::ranges::subrange<typename b_tree<tkey, tvalue>::iterator> obtain_between_range(
+        tkey const &lower_bound,
+        tkey const &upper_bound,
+        bool lower_bound_inclusive,
+        bool upper_bound_inclusive);
 
-    class iterator_const;
 
 public:
 
@@ -165,10 +175,10 @@ public:
 public:
 
     b_tree(
-        b_tree const &other);
+        b_tree const &other) = delete;
 
     b_tree &operator=(
-        b_tree const &other);
+        b_tree const &other) = delete;
 
     b_tree (
         b_tree && other) noexcept;
@@ -184,7 +194,6 @@ private:
 
     void move_from(b_tree&& other) noexcept;
 
-    void copy_from(b_tree& other) noexcept;
 };
 
 #include "b_tree.tpp"

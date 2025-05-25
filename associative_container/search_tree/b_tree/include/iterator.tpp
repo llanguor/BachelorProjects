@@ -4,11 +4,15 @@
 template<typename tkey, typename tvalue>
 b_tree<tkey, tvalue>::iterator::iterator(
      std::stack<std::pair<node*,int>> const &path):
-    _path(path),
-    _item_index(0)
+    _path(path)
 {
     if (_path.empty())
         return;
+
+    _item_index =
+        _path.top().second < 0 ?
+        -_path.top().second-1 :
+       _path.top().second;
 }
 
 
@@ -76,7 +80,7 @@ bool b_tree<tkey, tvalue>::iterator::operator==(iterator const &other) const
     if (_path.empty() || other._path.empty())
         return false;
 
-    return _path.top() == other._path.top() && _item_index == other._item_index;
+    return _path.top().first == other._path.top().first && _item_index == other._item_index;
 }
 
 template<typename tkey, typename tvalue>

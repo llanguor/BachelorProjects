@@ -1,5 +1,6 @@
 #pragma once
 #include <format>
+#include <ranges>
 #include "b_tree.hpp"
 #include "iterator.hpp"
 
@@ -78,9 +79,58 @@ template<typename tkey, typename tvalue>
 std::vector<typename associative_container<tkey, tvalue>::key_value_pair> b_tree<tkey, tvalue>::obtain_between(
     tkey const &lower_bound, tkey const &upper_bound, bool lower_bound_inclusive, bool upper_bound_inclusive)
 {
-    throw std::exception();
+
+
+    auto range = obtain_between_range(
+        lower_bound,
+        upper_bound,
+        lower_bound_inclusive,
+        upper_bound_inclusive);
+
+    auto pairs = std::vector<typename associative_container<tkey, tvalue>::key_value_pair>();
+
+
+    for (auto&& pair : range)
+    {
+        auto [key, value, v1, v2] = pair;
+        pairs.emplace_back(key, value);
+    }
+
+
+    return pairs;
 }
 
+template<typename tkey, typename tvalue>
+std::ranges::subrange<typename ::b_tree<tkey, tvalue>::iterator> b_tree<tkey, tvalue>::obtain_between_range(
+    tkey const &lower_bound, tkey const &upper_bound,
+    bool lower_bound_inclusive, bool upper_bound_inclusive)
+{
+    auto begin_it = obtain_iterator_near_the_bound(lower_bound);
+    if (begin_it != this->end())
+    {
+        auto [key, value, v1, v2] = *begin_it;
+        if (_comparer(key, lower_bound) < 0 ||
+           _comparer(key, lower_bound) == 0 &&
+            !lower_bound_inclusive)
+        {
+            ++begin_it;
+        }
+    }
+
+    auto end_it = obtain_iterator_near_the_bound(upper_bound);
+    if (end_it != this->end())
+    {
+        auto [key, value, v1, v2] = *end_it;
+        if (_comparer(key, upper_bound) == 0 &&
+            upper_bound_inclusive)
+        {
+            ++end_it;
+        }
+    }
+
+    return std::ranges::subrange(begin_it, end_it);
+
+}
 
 #pragma endregion
 
@@ -368,6 +418,48 @@ void b_tree<tkey, tvalue>::insert_middle(
     insert_right_node = middle_right_node;
 }
 
+template<typename tkey, typename tvalue>
+typename b_tree<tkey, tvalue>::iterator b_tree<tkey, tvalue>::obtain_iterator_near_the_bound(
+    tkey const &bound)
+{
+    std::stack<std::pair<node*,int>> path;
+    auto current = _root;
+
+    while (current != nullptr)
+    {
+        //find first upper bound item
+        auto i = dichotomous_upper_bound_search(
+           current->items,
+           current->virtual_size,
+           bound);
+
+        //go to the left subtree
+        path.push(std::pair(current, i));
+        if (i < 0)
+        {
+            i = -i-1;
+        }
+        else
+        {
+            break;
+        }
+
+        current = current->subtrees[i];
+    }
+
+    int current_item_index =
+        path.top().second < 0?
+        -path.top().second-1 :
+        path.top().second;
+
+    if (current_item_index == path.top().first->virtual_size)
+    {
+        path.top().second < 0 ? ++path.top().second : --path.top().second;
+    }
+
+    return iterator(path);
+}
+
 
 #pragma endregion
 
@@ -416,24 +508,6 @@ typename b_tree<tkey, tvalue>::iterator_const b_tree<tkey, tvalue>::cend() const
 #pragma region rool of five
 
 template<typename tkey, typename tvalue>
-    b_tree<tkey, tvalue>::b_tree(b_tree const &other)
-{
-    copy_from(other);
-}
-
-template<typename tkey, typename tvalue>
-b_tree<tkey, tvalue> & b_tree<tkey, tvalue>::operator=(b_tree const &other)
-{
-    if (this != &other)
-    {
-        release();
-        copy_from(other);
-    }
-
-    return *this;
-}
-
-template<typename tkey, typename tvalue>
     b_tree<tkey, tvalue>::b_tree(b_tree &&other) noexcept
 {
     move_from(std::move(other));
@@ -464,29 +538,31 @@ template<typename tkey, typename tvalue>
         return;
 
     _stack = {};
-
     _stack.push( {&_root, 0});
 
     while (!_stack.empty())
     {
-        auto * current = *_stack.top();
         int index = _stack.top().second;
-        if (current.first->subtrees[index]!=nullptr &&
-            index <= _stack.top().first->virtual_size)
+
+        if ((*_stack.top().first)->subtrees[index]!=nullptr &&
+            index <= (*_stack.top().first)->virtual_size)
         {
-            _stack.push({_stack.top().first->subtrees[index], 0});
-            while (_stack.top().first->subtrees[0]!=nullptr)
+            _stack.push({&(*_stack.top().first)->subtrees[index], 0});
+
+            while ((*_stack.top().first)->subtrees[0]!=nullptr)
             {
-                _stack.push({_stack.top().first->subtrees[0], 0});
+                _stack.push({&(*_stack.top().first)->subtrees[0], 0});
             }
+
         }
 
-        delete _stack.top().first;
+        delete *_stack.top().first;
         _stack.pop();
         if (!_stack.empty())
         {
             ++_stack.top().second;
         }
+
     }
 
     _root = nullptr;
@@ -508,29 +584,5 @@ template<typename tkey, typename tvalue>
     other._root = nullptr;
 }
 
-//не забывать занулять
-//отдельную функцию delete_subtree(node* n)
-
-/*??
-//Обязательно зануляй other.root и сбрасывай размер.
-
-root = other.root;
-size = other.size;
-
-other.root = nullptr;
-other.size = 0;
-*/
-
-/*
-Объект, из которого производилось перемещение,
-должен оставаться в таком состоянии, чтобы его можно
-было уничтожить (вызывать деструктор), и при этом он должен остаться валидным,
-но его внутреннее состояние не определено (в смысле, он может быть пустым, "заброшенным", но не сломанным).
-не должен вызывать delete на уже перемещённом указателе (иначе двойное удаление),
-может быть пустым (root = nullptr, size = 0),
-может быть присвоен заново или уничтожен безопасно.
-Деструктор всё равно вызовется — нельзя допустить утечек или двойных удалений.
-
-*/
 
 #pragma endregion

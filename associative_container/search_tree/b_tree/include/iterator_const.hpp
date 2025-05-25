@@ -40,7 +40,7 @@ public:
     bool operator!=(
         iterator_const const &other) const
     {
-        return _inner != other._inner;
+        return !(*this == other);
     }
 
     std::tuple<tkey, tvalue const &, size_t, size_t> operator*()
