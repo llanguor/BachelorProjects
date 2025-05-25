@@ -5,7 +5,7 @@ template<typename tkey, typename tvalue>
 class b_tree<tkey, tvalue>::iterator_const final
 {
 
-private:
+protected:
 
     iterator _inner;
 
@@ -15,13 +15,11 @@ public:
         std::stack<node *> const &path):
             _inner(path)
     {
-        // TODO: ?!
     }
 
     iterator_const &operator++()
     {
         ++_inner;
-
         return *this;
     }
 
@@ -36,19 +34,27 @@ public:
     bool operator==(
         iterator_const const &other) const
     {
-        return !(*this != other);
+        return _inner == other._inner;
     }
 
     bool operator!=(
         iterator_const const &other) const
     {
-        return !(*this == other);
+        return _inner != other._inner;
     }
 
     std::tuple<tkey, tvalue const &, size_t, size_t> operator*()
     {
-        // TODO: unmock
-        return std::make_tuple(tkey(), tvalue(), 0, 0);
-    }
+        auto [
+            key,
+            value_ref,
+            a,
+            b] = *_inner;
 
+        return std::make_tuple(
+            key,
+            static_cast<tvalue const &>(value_ref),
+            a,
+            b);
+    }
 };

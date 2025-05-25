@@ -177,6 +177,14 @@ public:
         b_tree && other) noexcept;
 
     ~b_tree() noexcept;
+
+private:
+
+    void release() noexcept;
+
+    void move_from(b_tree&& other) noexcept;
+
+    void copy_from(b_tree& other) noexcept;
 };
 
 #include "b_tree.tpp"

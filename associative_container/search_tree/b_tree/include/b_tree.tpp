@@ -89,10 +89,7 @@ std::vector<typename associative_container<tkey, tvalue>::key_value_pair> b_tree
 template<typename tkey, typename tvalue>
 void b_tree<tkey, tvalue>::obtain_node(tkey const &key)
 {
-    while (!_stack.empty())
-    {
-        _stack.pop();
-    }
+    _stack = {};
 
     auto ** current = &_root;
 
@@ -159,7 +156,7 @@ void b_tree<tkey, tvalue>::upsert(
     tvalue &&value,
     bool update_allow)
 {
-    //if tree empty
+    //if tree is empty
     if (_root == nullptr)
     {
         _root = new node(_degree*2-1);
@@ -172,7 +169,7 @@ void b_tree<tkey, tvalue>::upsert(
 
     obtain_node(key);
 
-    //if key already contains
+    //if key already exists
     if (_stack.top().second >= 0)
     {
         if (update_allow)
@@ -187,6 +184,7 @@ void b_tree<tkey, tvalue>::upsert(
 
     }
 
+    //if key not exists
     tkey insert_key = std::move(key);
     tvalue insert_value = std::move(value);
     node * insert_left_node = nullptr;
@@ -373,7 +371,7 @@ void b_tree<tkey, tvalue>::insert_middle(
 
 #pragma endregion
 
-#pragma region Iterators
+#pragma region iterators
 
 template<typename tkey, typename tvalue>
 typename b_tree<tkey, tvalue>::iterator b_tree<tkey, tvalue>::begin() const
@@ -397,8 +395,12 @@ typename b_tree<tkey, tvalue>::iterator b_tree<tkey, tvalue>::end() const
 template<typename tkey, typename tvalue>
 typename b_tree<tkey, tvalue>::iterator_const b_tree<tkey, tvalue>::cbegin() const
 {
-    std::stack<node *> path;
-    // TODO: initialize stack
+    std::stack<std::pair<node*,int>> path;
+    path.push(std::pair(_root,-1));
+    while (path.top().first->subtrees[0]!=nullptr)
+    {
+        path.push(std::pair(path.top().first->subtrees[0], -1));
+    }
 
     return iterator_const(path);
 }
@@ -406,36 +408,129 @@ typename b_tree<tkey, tvalue>::iterator_const b_tree<tkey, tvalue>::cbegin() con
 template<typename tkey, typename tvalue>
 typename b_tree<tkey, tvalue>::iterator_const b_tree<tkey, tvalue>::cend() const
 {
-    return iterator_const(std::stack<node *>());
+    return iterator_const( std::stack<std::pair<node*,int>>());
 }
 
 #pragma endregion
 
-#pragma region Rool of five
+#pragma region rool of five
 
 template<typename tkey, typename tvalue>
-b_tree<tkey, tvalue>::b_tree(b_tree const &other)
+    b_tree<tkey, tvalue>::b_tree(b_tree const &other)
 {
+    copy_from(other);
 }
 
 template<typename tkey, typename tvalue>
 b_tree<tkey, tvalue> & b_tree<tkey, tvalue>::operator=(b_tree const &other)
 {
+    if (this != &other)
+    {
+        release();
+        copy_from(other);
+    }
+
+    return *this;
 }
 
 template<typename tkey, typename tvalue>
-b_tree<tkey, tvalue>::b_tree(b_tree &&other) noexcept
+    b_tree<tkey, tvalue>::b_tree(b_tree &&other) noexcept
 {
+    move_from(std::move(other));
 }
 
 template<typename tkey, typename tvalue>
-b_tree<tkey, tvalue> & b_tree<tkey, tvalue>::operator=(b_tree &&other) noexcept
+    b_tree<tkey, tvalue> & b_tree<tkey, tvalue>::operator=(b_tree &&other) noexcept
 {
+    if (this != &other)
+    {
+        release();
+        move_from(std::move(other));
+    }
+
+    return *this;
 }
 
 template<typename tkey, typename tvalue>
-b_tree<tkey, tvalue>::~b_tree() noexcept
+    b_tree<tkey, tvalue>::~b_tree() noexcept
 {
+    release();
 }
+
+template<typename tkey, typename tvalue>
+    void  b_tree<tkey, tvalue>::release() noexcept
+{
+    if (_root == nullptr)
+        return;
+
+    _stack = {};
+
+    _stack.push( {&_root, 0});
+
+    while (!_stack.empty())
+    {
+        auto * current = *_stack.top();
+        int index = _stack.top().second;
+        if (current.first->subtrees[index]!=nullptr &&
+            index <= _stack.top().first->virtual_size)
+        {
+            _stack.push({_stack.top().first->subtrees[index], 0});
+            while (_stack.top().first->subtrees[0]!=nullptr)
+            {
+                _stack.push({_stack.top().first->subtrees[0], 0});
+            }
+        }
+
+        delete _stack.top().first;
+        _stack.pop();
+        if (!_stack.empty())
+        {
+            ++_stack.top().second;
+        }
+    }
+
+    _root = nullptr;
+    _elements_count = 0;
+}
+
+template<typename tkey, typename tvalue>
+    void b_tree<tkey, tvalue>::move_from(b_tree&& other) noexcept
+{
+    _degree = other._degree;
+    _is_upsert_allow = other._is_upsert_allow;
+    _elements_count = other._elements_count;
+    _comparer = std::move(other._comparer);
+    _root = std::move(other._root);
+    _stack = std::move(other._stack);
+
+    other._elements_count = 0;
+    other._comparer = nullptr;
+    other._root = nullptr;
+}
+
+//не забывать занулять
+//отдельную функцию delete_subtree(node* n)
+
+/*??
+//Обязательно зануляй other.root и сбрасывай размер.
+
+root = other.root;
+size = other.size;
+
+other.root = nullptr;
+other.size = 0;
+*/
+
+/*
+Объект, из которого производилось перемещение,
+должен оставаться в таком состоянии, чтобы его можно
+было уничтожить (вызывать деструктор), и при этом он должен остаться валидным,
+но его внутреннее состояние не определено (в смысле, он может быть пустым, "заброшенным", но не сломанным).
+не должен вызывать delete на уже перемещённом указателе (иначе двойное удаление),
+может быть пустым (root = nullptr, size = 0),
+может быть присвоен заново или уничтожен безопасно.
+Деструктор всё равно вызовется — нельзя допустить утечек или двойных удалений.
+
+*/
 
 #pragma endregion
