@@ -30,7 +30,7 @@ int main()
     for (auto it = tree->begin(); it != tree->end(); ++it)
     {
 
-        auto [key, value, v1, v2] = *it;
+       auto [key, value, v1, v2] = *it;
         std::cout<< "[" << key << "] = " << value << "\n";
     }
 

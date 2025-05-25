@@ -19,10 +19,58 @@ typename b_tree<tkey, tvalue>::iterator & b_tree<tkey, tvalue>::iterator::operat
     if (_path.empty())
         return *this;
 
-    //если не пусто то спуститься?
-    //
 
-    if (_item_index!=_path.top().first->virtual_size)
+    //on last item
+    if (_item_index == _path.top().first->virtual_size-1)
+    {
+        if (_path.top().first->subtrees[_item_index+1]==nullptr)
+        {
+            //up to parent-item
+            rise_to_first_unfinished();
+        }
+        else
+        {
+            //go to last right subtree
+            fall_to_right_subtree();
+        }
+
+        return *this;
+    }
+
+    //after right subtree returned: up to parent-item
+    if (_item_index == _path.top().first->virtual_size)
+    {
+        rise_to_first_unfinished();
+        return *this;
+    }
+
+    //on non-last elements
+    if (_path.top().first->subtrees[_item_index+1]==nullptr)
+    {
+        //just go to the right item
+        ++_item_index;
+        return *this;
+    }
+    else
+    {
+        //go to item's right subtree
+        fall_to_right_subtree();
+        return *this;
+    }
+
+
+    if (_item_index == _path.top().first->virtual_size ||
+        _item_index == _path.top().first->virtual_size-1 &&
+        _path.top().first->subtrees[_item_index+1] == nullptr
+        )
+    {
+        rise_to_first_unfinished();
+    }
+    else if (_item_index == _path.top().first->virtual_size-1)
+    {
+        fall_to_right_subtree();
+    }
+    else
     {
         if (_path.top().first->subtrees[_item_index+1]==nullptr)
         {
@@ -30,37 +78,12 @@ typename b_tree<tkey, tvalue>::iterator & b_tree<tkey, tvalue>::iterator::operat
         }
         else
         {
-
-            _path.pop();
-            _path.push(std::pair(_path.top().first->subtrees[_item_index+1],  -(_item_index+1)-1 ));
-            while (_path.top().first->subtrees[0]!=nullptr)
-            {
-                _path.push(std::pair(_path.top().first->subtrees[0], -1));
-            }
-
-            //СПУСК ВПРАВО
+            fall_to_right_subtree();
         }
-
-        return *this;
     }
-    else
-    {
-        _path.pop();
-        if (_path.empty()) return *this;
 
-        _item_index = -_path.top().second-1;
-        return *this;
-    }
+    return *this;
 }
-
-
-
-
-
-
-
-
-
 
 
 template<typename tkey, typename tvalue>
@@ -92,16 +115,56 @@ bool b_tree<tkey, tvalue>::iterator::operator!=(iterator const &other) const
 template<typename tkey, typename tvalue>
 std::tuple<tkey, tvalue &, size_t, size_t> b_tree<tkey, tvalue>::iterator::operator*()
 {
+
     if (_path.empty())
     {
         throw std::out_of_range("unmock end iterator");
     }
 
     //TODO: Whats the values
-    auto &item = _path.top().first->items[_item_index];
-    return std::tuple<tkey, tvalue &, size_t, size_t>(
-            item.key,
-            item.value,
+     return std::tuple<tkey, tvalue &, size_t, size_t>(
+            _path.top().first->items[_item_index].key,
+            _path.top().first->items[_item_index].value,
             0,
             0);
+}
+
+template<typename tkey, typename tvalue>
+void b_tree<tkey, tvalue>::iterator::fall_to_right_subtree()
+{
+    _path.top().second = -(_item_index+1)-1;
+    _path.push(std::pair(
+            _path.top().first->subtrees[_item_index+1],
+            -1));
+    _item_index = 0;
+
+    while (_path.top().first->subtrees[0]!=nullptr)
+    {
+        _path.push(
+            std::pair(_path.top().first->subtrees[0], -1));
+    }
+
+}
+
+template<typename tkey, typename tvalue>
+void b_tree<tkey, tvalue>::iterator::rise_to_first_unfinished()
+{
+    while (!_path.empty())
+    {
+        _path.pop();
+
+        if (_path.empty())
+            return;
+
+        _item_index =
+           _path.top().second > 0 ?
+           _path.top().second :
+           -(_path.top().second)-1;
+
+        if (_item_index < _path.top().first->virtual_size)
+        {
+            return;
+        }
+
+    }
 }

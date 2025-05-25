@@ -25,6 +25,12 @@ public:
     bool operator!=(iterator const &other) const;
 
     std::tuple<tkey, tvalue &, size_t, size_t> operator*();
+
+private:
+
+    void fall_to_right_subtree();
+
+    void rise_to_first_unfinished();
 };
 
 #include "iterator.tpp"
