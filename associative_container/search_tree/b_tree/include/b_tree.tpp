@@ -24,6 +24,15 @@ b_tree<tkey, tvalue>::b_tree(
     _degree = t;
 }
 
+template<typename tkey, typename tvalue>
+int b_tree<tkey, tvalue>::get_real_index(int index)
+{
+    if (index<0)
+        return -index-1;
+
+    return index;
+}
+
 #pragma endregion
 
 #pragma region tree public methods
@@ -70,9 +79,261 @@ tvalue & b_tree<tkey, tvalue>::obtain(tkey const &key)
 template<typename tkey, typename tvalue>
 tvalue b_tree<tkey, tvalue>::dispose(tkey const &key)
 {
-    throw std::exception();
+
+    obtain(key);
+
+    if (_stack.empty() || _stack.top().second < 0)
+    {
+       /* throw std::out_of_range(
+            std::format("key {} doesn't exists", key)); */
+        return tvalue{};
+    }
+
+    auto node_to_delete = *_stack.top().first;
+    auto index_to_delete = _stack.top().second;
+    auto value_to_delete = std::move(node_to_delete->items[index_to_delete].value);
+
+    //delete node in middle. swap key and value with infix-previous node
+    if (index_to_delete >= 0 &&
+        node_to_delete->subtrees[0]!=nullptr)
+    {
+        _stack.push(std::pair(
+                &node_to_delete->subtrees[index_to_delete],
+                node_to_delete->subtrees[index_to_delete]->virtual_size
+                ));
+
+        while ((*_stack.top().first)->subtrees[0]!=nullptr)
+        {
+            auto last_subtree_index = (*_stack.top().first)->virtual_size;
+
+            _stack.push(std::pair(
+                &(*_stack.top().first)->subtrees[last_subtree_index],
+                last_subtree_index
+                ));
+        }
+
+        auto swap_node = *_stack.top().first;
+        auto swap_index = swap_node->virtual_size-1;
+
+        std::swap(
+            swap_node->items[swap_index].key,
+            node_to_delete->items[index_to_delete].key
+        );
+
+        std::swap(
+            swap_node->items[swap_index].value,
+            node_to_delete->items[index_to_delete].value
+        );
+
+        node_to_delete = *_stack.top().first;
+        index_to_delete = _stack.top().second;
+    }
+
+    //delete key inside last node, if (node is not root and size > t-1) or (node is root and size > 1)
+    if (node_to_delete->virtual_size > _degree-1 ||
+        node_to_delete==_root &&
+        node_to_delete->virtual_size > 1)
+    {
+        for (auto i = index_to_delete; i < node_to_delete->virtual_size-1; ++i)
+        {
+            node_to_delete->items[i] = node_to_delete->items[i+1];
+            node_to_delete->subtrees[i+1] = node_to_delete->subtrees[i+2];
+        }
+
+        --node_to_delete->virtual_size;
+        --_elements_count;
+        return value_to_delete;
+    }
+
+    //delete if size == 1 and node is _root
+    if (node_to_delete==_root)
+    {
+        delete _root;
+        _root = nullptr;
+        _elements_count = 0;
+        return value_to_delete;
+    }
+
+
+    //delete if size <= t-1 and node not is _root
+    _stack.pop();
+    auto parent_node = *_stack.top().first;
+    auto parent_separate_index = get_real_index(_stack.top().second) - 1;
+
+    node * left_son = nullptr;
+    if (parent_separate_index>=0)
+    {
+        left_son = parent_node->subtrees[parent_separate_index];
+    }
+    node *  right_son = nullptr;
+    if (parent_separate_index+2 <= parent_node->virtual_size)
+    {
+        right_son = parent_node->subtrees[parent_separate_index+2];
+    }
+
+    if (left_son!=nullptr &&
+        left_son->virtual_size > _degree-1)
+    {
+        node_to_delete->items[index_to_delete] =
+            std::move(parent_node->items[parent_separate_index]);
+
+        parent_node->items[parent_separate_index] =
+            std::move(left_son->items[left_son->virtual_size-1]);
+
+        --left_son->virtual_size;
+        --_elements_count;
+        return value_to_delete;
+    }
+    else if (right_son!=nullptr &&
+        right_son->virtual_size > _degree-1)
+    {
+        node_to_delete->items[index_to_delete] =
+            std::move(parent_node->items[parent_separate_index+1]);
+
+        parent_node->items[parent_separate_index+1] =
+            std::move(right_son->items[0]);
+
+        for (int i=0; i < right_son->virtual_size-1; ++i)
+        {
+            right_son->items[i] = std::move(right_son->items[i+1]);
+        }
+
+        --right_son->virtual_size;
+        --_elements_count;
+        return value_to_delete;
+    }
+
+
+    //Поменять условие
+    //ОДАЛЖИВАНИЕ ТОЖЕ НАДО??? ПЕРЕСМОТРЕТЬ
+
+    while (node_to_delete!=_root)
+    {
+
+        //can't borrow from sons
+        if (left_son!=nullptr)
+        {
+            //move parents key to left son
+            left_son->items[left_son->virtual_size] =
+                std::move(parent_node->items[parent_separate_index]);
+            ++left_son->virtual_size;
+
+            for (int i = parent_separate_index; i < parent_node->virtual_size-1; ++i)
+            {
+                parent_node->items[i] = std::move(parent_node->items[i+1]);
+                parent_node->subtrees[i+1] = parent_node->subtrees[i+2];
+            }
+
+            --parent_node->virtual_size;
+
+            parent_node->subtrees[parent_separate_index] = left_son;
+
+            //move current node keys to left son
+            if (node_to_delete->virtual_size > 0)
+            {
+                for (int i=0; i < node_to_delete->virtual_size; ++i)
+                {
+                    if (i!=index_to_delete)
+                    {
+                        left_son->items[left_son->virtual_size] =
+                            std::move(node_to_delete->items[i]);
+                        left_son->subtrees[left_son->virtual_size] = node_to_delete->subtrees[i];
+                        ++left_son->virtual_size;
+                    }
+                }
+            }
+            else
+            {
+                left_son->subtrees[left_son->virtual_size] = node_to_delete->subtrees[0];
+            }
+
+            //delete node_to_delete
+            delete node_to_delete;
+        }
+        else if (right_son!=nullptr)
+        {
+            //delete key from current node
+            if (node_to_delete->virtual_size > 0)
+            {
+                for (int i = index_to_delete; i < node_to_delete->virtual_size-1; ++i)
+                {
+                    node_to_delete->items[i] = std::move(node_to_delete->items[i+1]);
+                    node_to_delete->subtrees[i+1] = node_to_delete->subtrees[i+2];
+                }
+
+                --node_to_delete->virtual_size;
+            }
+
+            //move parents key to current node
+            node_to_delete->items[node_to_delete->virtual_size] =
+                std::move(parent_node->items[parent_separate_index+1]);
+
+            ++node_to_delete->virtual_size;
+
+            for (int i = parent_separate_index+1; i < parent_node->virtual_size-1; ++i)
+            {
+                parent_node->items[i] = std::move(parent_node->items[i+1]);
+                parent_node->subtrees[i+1] = parent_node->subtrees[i+2];
+            }
+
+            --parent_node->virtual_size;
+
+            parent_node->subtrees[parent_separate_index+1] = node_to_delete;
+
+            //move right son's keys to current node
+            for (int i=0; i < right_son->virtual_size; ++i)
+            {
+                node_to_delete->items[node_to_delete->virtual_size] =
+                    std::move(right_son->items[i]);
+                node_to_delete->subtrees[node_to_delete->virtual_size] = right_son->subtrees[i];
+                ++node_to_delete->virtual_size;
+            }
+
+            node_to_delete->subtrees[node_to_delete->virtual_size] = right_son->subtrees[right_son->virtual_size];
+
+            //delete right son
+            delete right_son;
+        }
+
+
+        if (parent_node == _root && parent_node->virtual_size==0)
+        {
+            auto node = parent_node->subtrees[0];
+            delete _root;
+            _root = node;
+            --_elements_count;
+            return value_to_delete;
+        }
+
+        if (parent_node->virtual_size >= _degree-1)
+        {
+            --_elements_count;
+            return value_to_delete;
+        }
+        else
+        {
+            node_to_delete = parent_node;
+            _stack.pop();
+            parent_node = *_stack.top().first;
+            //
+            parent_separate_index = get_real_index(_stack.top().second) - 1;
+
+            left_son = nullptr;
+            if (parent_separate_index>=0)
+            {
+                left_son = parent_node->subtrees[parent_separate_index];
+            }
+            right_son = nullptr;
+            if (parent_separate_index+2 <= parent_node->virtual_size)
+            {
+                right_son = parent_node->subtrees[parent_separate_index+2];
+            }
+        }
+    }
 
     --_elements_count;
+    return value_to_delete;
+
 }
 
 template<typename tkey, typename tvalue>

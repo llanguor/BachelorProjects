@@ -83,6 +83,8 @@ public:
 
 private:
 
+    int get_real_index(int index);
+
     void obtain_node(
         tkey const &key);
 

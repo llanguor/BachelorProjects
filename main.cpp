@@ -26,7 +26,6 @@ int main()
     tree->insert(7, 7);
     tree->insert(8, 8);
 
-
     std::cout << "COUT" << tree->elements_count() << std::endl;
     for (auto it = tree->begin(); it != tree->end(); ++it)
     {
@@ -34,6 +33,21 @@ int main()
         std::cout<< "[" << key << "] = " << value << "\n";
     }
 
+
+
+    std::cout<< tree->dispose(7);
+    std::cout<< tree->dispose(14);
+    std::cout<< tree->dispose(15);
+    std::cout<< tree->dispose(20);
+    std::cout<< tree->dispose(24);
+    std::cout<< tree->dispose(25);
+
+  //  std::cout<< tree->dispose(12);
+
+  //  std::cout<< tree->dispose(8);
+
+    //std::cout<< tree->dispose(10);
+    /*
     auto pairs = tree->obtain_between(
         10,
         24,
@@ -44,6 +58,7 @@ int main()
     {
         std::cout<< "[" << p.key << "] = " << p.value << "\n";
     }
+    */
 
     delete tree;
 
