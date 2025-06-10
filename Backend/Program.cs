@@ -8,10 +8,14 @@ builder.Services.AddSingleton<IConnectionMultiplexer>(
 
 // Add services to the container.
 builder.Services.AddGrpc();
-
+builder.Services.AddHostedService<ConsumerService>();
 
 var app = builder.Build();
 
 // Configure the HTTP request pipeline.
-app.MapGrpcService<GreeterService>();
+app.MapGrpcService<ProducerService>();
+
+
+
 app.Run();
+

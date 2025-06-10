@@ -1,0 +1,39 @@
+syntax = "proto3";
+
+option csharp_namespace = "Backend";
+
+package producer;
+
+enum StatusCode{
+  UNKNOWN = 0;
+  QUEUED = 1;
+  PROCESSING = 2;
+  COMPLETED = 3;
+  FAILED = 4;
+}
+
+message AuthRequest{
+  string login = 1;
+  string password = 2;
+}
+
+message AuthResponse {
+  string token = 1;
+  string message = 2;
+}
+
+message TokenRequest {
+  string token = 1;
+}
+
+message StatusResponse {
+  StatusCode status = 1;
+}
+
+
+service ProducerService 
+{
+  rpc Register(AuthRequest) returns (AuthResponse);
+  rpc Login(AuthRequest) returns (AuthResponse);
+  rpc GetStatus(TokenRequest) returns (StatusResponse);
+}
