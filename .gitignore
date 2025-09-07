@@ -9,6 +9,9 @@
 /modules.xml 
 /.idea/
 
+# VisualStudio ignored files 
+/.vs/
+
 # Editor-based HTTP Client requests 
 /httpRequests/ 
 
