@@ -1,32 +1,20 @@
-# Prerequisites
-*.d
+# Default ignored files 
+/shelf/ 
+/workspace.xml 
 
-# Compiled Object files
-*.slo
-*.lo
-*.o
-*.obj
+# Rider ignored files 
+/contentModel.xml 
+/.idea.MathematicsOfDesign.iml 
+/projectSettingsUpdater.xml 
+/modules.xml 
 
-# Precompiled Headers
-*.gch
-*.pch
+# Editor-based HTTP Client requests 
+/httpRequests/ 
 
-# Compiled Dynamic libraries
-*.so
-*.dylib
-*.dll
+# Datasource local storage ignored files 
+/dataSources/ 
+/dataSources.local.xml
 
-# Fortran module files
-*.mod
-*.smod
-
-# Compiled Static libraries
-*.lai
-*.la
-*.a
-*.lib
-
-# Executables
-*.exe
-*.out
-*.app
+# Build output
+/MathematicsOfDesign/obj/
+/MathematicsOfDesign/bin/
