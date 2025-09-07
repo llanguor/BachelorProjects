@@ -1,0 +1,22 @@
+﻿<Window x:Class="MathematicsOfDesign.View.Windows.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:local="clr-namespace:MathematicsOfDesign.View.Windows"
+        mc:Ignorable="d"
+        Title="MainWindow" 
+        Loaded="MainWindow_OnLoaded"
+        SizeToContent="Manual"
+        WindowStartupLocation="CenterScreen"
+        FontSize="15">
+    <TabControl>
+        <TabItem Header="1.2 Spiral">
+            <Frame x:Name="SpiralFrame"/>
+        </TabItem>
+        <TabItem Header="1.1 Snowflake">
+            <Frame x:Name="SnowflakeFrame"/>
+        </TabItem>
+       
+    </TabControl>
+</Window>

@@ -1,0 +1,32 @@
+﻿<Page x:Class="MathematicsOfDesign.View.Pages.SnowflakePage"
+      xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+      xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+      xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+      xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+      xmlns:local="clr-namespace:MathematicsOfDesign.View.Pages"
+      xmlns:elements="clr-namespace:MathematicsOfDesign.Elements"
+      mc:Ignorable="d"
+      Title="SnowflakePage"
+      FontSize="15">
+    <Grid Margin="10">
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="200"/>
+            <ColumnDefinition Width="20"/>
+            <ColumnDefinition Width="*"/>
+        </Grid.ColumnDefinitions>
+        
+        <StackPanel Grid.Column="0"  >
+            <TextBlock Text="Количество линий:"/>
+            <TextBox Text="{Binding LinesCount, UpdateSourceTrigger=PropertyChanged}"/>
+            
+            <TextBlock Text="Количество осей симметрии:" Margin="0,13,0,0"/>
+            <TextBox Text="{Binding AxisCount, UpdateSourceTrigger=PropertyChanged}"/>
+        </StackPanel>
+        
+       <elements:SnowflakeFrameworkElement 
+           Grid.Column="2"
+           LinesCount="{Binding LinesCount, UpdateSourceTrigger=PropertyChanged}"
+           AxisCount="{Binding Path=AxisCount, UpdateSourceTrigger=PropertyChanged}"/>
+    </Grid>
+
+</Page>
