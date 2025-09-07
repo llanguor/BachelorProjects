@@ -7,6 +7,7 @@
 /.idea.MathematicsOfDesign.iml 
 /projectSettingsUpdater.xml 
 /modules.xml 
+/.idea/
 
 # Editor-based HTTP Client requests 
 /httpRequests/ 
