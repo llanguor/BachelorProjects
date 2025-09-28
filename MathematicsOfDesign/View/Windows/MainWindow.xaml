@@ -6,11 +6,16 @@
         xmlns:local="clr-namespace:MathematicsOfDesign.View.Windows"
         mc:Ignorable="d"
         Title="MainWindow" 
-        Loaded="MainWindow_OnLoaded"
         SizeToContent="Manual"
         WindowStartupLocation="CenterScreen"
         FontSize="15">
-    <TabControl>
+    <TabControl x:Name="Tabs">
+        <TabItem Header="1.4 Labyrinth Euler">
+            <Frame x:Name="LabyrinthEulerFrame"/>
+        </TabItem>
+        <TabItem Header="1.3 Labyrinth DFS">
+            <Frame x:Name="LabyrinthDFSFrame"/>
+        </TabItem>
         <TabItem Header="1.2 Spiral">
             <Frame x:Name="SpiralFrame"/>
         </TabItem>

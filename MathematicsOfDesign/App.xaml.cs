@@ -97,7 +97,7 @@ public partial class App : Application
 
     #endregion
     
-    #region Views Methods
+   #region Views Methods
 
     private App RegisterViews()
     {
@@ -114,12 +114,14 @@ public partial class App : Application
 
     #endregion
 
-    #region Pages Methods
+   #region Pages Methods
 
     private App RegisterPagesViews()
     {
         Container.Register<SnowflakePage>(Reuse.Singleton);
         Container.Register<SpiralPage>(Reuse.Singleton);
+        Container.Register<LabyrinthDFSPage>(Reuse.Singleton);
+        Container.Register<LabyrinthEulerPage>(Reuse.Singleton);
         return this;
     }
 
@@ -127,12 +129,14 @@ public partial class App : Application
     {
         Container.Register<SnowflakePageViewModel>(Reuse.Singleton);
         Container.Register<SpiralPageViewModel>(Reuse.Singleton);
+        Container.Register<LabyrinthDFSViewModel>(Reuse.Singleton);
+        Container.Register<LabyrinthEulerViewModel>(Reuse.Singleton);
         return this;
     }
 
     #endregion
 
-    #region Dialogs Methods
+   #region Dialogs Methods
 
     private App RegisterDialogsViews()
     {
@@ -146,7 +150,7 @@ public partial class App : Application
 
     #endregion
 
-    #region Windows Methods
+   #region Windows Methods
 
     private App RegisterWindowsViews()
     {
@@ -164,7 +168,7 @@ public partial class App : Application
 
     #endregion
 
-    #region  Elements methods
+   #region  Elements methods
 
     private App RegisterFrameworkElements()
     {

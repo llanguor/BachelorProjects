@@ -1,0 +1,66 @@
+﻿<UserControl x:Class="MathematicsOfDesign.Controls.LabyrinthEuler"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
+             xmlns:local="clr-namespace:MathematicsOfDesign.Controls"
+             xmlns:converters="clr-namespace:MathematicsOfDesign.Controls.Converters"
+             mc:Ignorable="d"
+             SnapsToDevicePixels="True"
+             UseLayoutRounding="True">
+    <UserControl.Resources>
+        <converters:CellToBrushConverter x:Key="CellToBrushConverter"/>
+    </UserControl.Resources>
+    <Grid >
+        <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto">
+            <Grid HorizontalAlignment="Center" VerticalAlignment="Center">
+                <ItemsControl 
+                    ItemsSource="{Binding Cells, RelativeSource={RelativeSource AncestorType=local:LabyrinthEuler}}"
+                    AlternationCount="{Binding VerticalSize, RelativeSource={RelativeSource AncestorType=local:LabyrinthEuler}}">
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <StackPanel Orientation="Vertical"/>
+                        </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <ItemsControl ItemsSource="{Binding}" 
+                                          AlternationCount="{Binding HorizontalSize, RelativeSource={RelativeSource AncestorType=local:LabyrinthEuler}}">
+                                <ItemsControl.ItemsPanel>
+                                    <ItemsPanelTemplate>
+                                        <StackPanel Orientation="Horizontal"/>
+                                    </ItemsPanelTemplate>
+                                </ItemsControl.ItemsPanel>
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Rectangle Width="15" Height="15">
+                                            <Rectangle.Fill>
+                                                <MultiBinding Converter="{StaticResource CellToBrushConverter}">
+                                                    <!-- true/false from cell -->
+                                                    <Binding />
+                                                    <!-- player coords -->
+                                                    <Binding Path="PlayerX" RelativeSource="{RelativeSource AncestorType=local:LabyrinthEuler}"/>
+                                                    <Binding Path="PlayerY" RelativeSource="{RelativeSource AncestorType=local:LabyrinthEuler}"/>
+                                                    <!-- indexes of items -->
+                                                    <Binding Path="(ItemsControl.AlternationIndex)"
+                                                            RelativeSource="{RelativeSource Mode=FindAncestor,
+                                                                       AncestorType=ContentPresenter,
+                                                                       AncestorLevel=1}" />
+                                                    <Binding Path="(ItemsControl.AlternationIndex)"
+                                                            RelativeSource="{RelativeSource Mode=FindAncestor,
+                                                                       AncestorType=ContentPresenter,
+                                                                       AncestorLevel=2}" />
+
+                                                </MultiBinding>
+                                            </Rectangle.Fill>
+                                        </Rectangle>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </Grid>
+        </ScrollViewer>
+    </Grid>
+</UserControl>

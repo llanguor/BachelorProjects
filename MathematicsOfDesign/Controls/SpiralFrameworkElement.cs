@@ -12,7 +12,6 @@ public class SpiralFrameworkElement: CustomFrameworkElementBase
 
     private double _angleRotateStart = 0;
     private double _radiusRotateDelta = 0;
-    private bool _isRadiusRotateDeltaReverce = false;
     
     #endregion
     
@@ -20,11 +19,10 @@ public class SpiralFrameworkElement: CustomFrameworkElementBase
 
     public SpiralFrameworkElement()
     {
-        AnimateStart(new TimeSpan(0, 0, 0, 0, 40));
+        AnimateStart(new TimeSpan(0, 0, 0, 0, 20));
     }
 
     #endregion
-    
     
     #region Methods
 

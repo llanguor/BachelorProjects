@@ -15,13 +15,24 @@ public partial class MainWindow : Window
     {
         InitializeComponent();
         DataContext = App.Container.Resolve<MainWindowViewModel>();
+        Tabs.SelectionChanged += Tabs_SelectionChanged;
     }
 
-    private void MainWindow_OnLoaded(
-        object sender,
-        RoutedEventArgs e)
+    private void Tabs_SelectionChanged(object sender, SelectionChangedEventArgs e)
     {
-        SnowflakeFrame.Navigate(App.Container.Resolve<SnowflakePage>());
-        SpiralFrame.Navigate(App.Container.Resolve<SpiralPage>());
+        if (Tabs.SelectedItem is TabItem selectedTab)
+        {
+            if (selectedTab.Content == LabyrinthDFSFrame && LabyrinthDFSFrame.Content == null)
+                LabyrinthDFSFrame.Navigate(App.Container.Resolve<LabyrinthDFSPage>());
+
+            if (selectedTab.Content == LabyrinthEulerFrame && LabyrinthEulerFrame.Content == null)
+                LabyrinthEulerFrame.Navigate(App.Container.Resolve<LabyrinthEulerPage>());
+
+            if (selectedTab.Content == SpiralFrame && SpiralFrame.Content == null)
+                SpiralFrame.Navigate(App.Container.Resolve<SpiralPage>());
+
+            if (selectedTab.Content == SnowflakeFrame && SnowflakeFrame.Content == null)
+                SnowflakeFrame.Navigate(App.Container.Resolve<SnowflakePage>());
+        }
     }
 }
