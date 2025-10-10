@@ -22,19 +22,11 @@ namespace MathematicsOfDesign.Controls
     /// </summary>
     public partial class LabyrinthEuler : UserControl
     {
-        #region Constructors
-
-        public LabyrinthEuler()
-        {
-            InitializeComponent();
-            Cells = new();
-            fillCells();
-        }
-
-        #endregion
-
 
         #region Fields and Properties
+
+
+        System.Windows.Threading.DispatcherTimer _labyrinthTimer = new();
 
         Random _random = new Random();
 
@@ -43,7 +35,34 @@ namespace MathematicsOfDesign.Controls
         #endregion
 
 
+        #region Constructors
+
+        public LabyrinthEuler()
+        {
+            InitializeComponent();
+            Cells = new();
+            fillCells();
+
+            _labyrinthTimer.Interval = new TimeSpan(0, 0, 2);
+            _labyrinthTimer.Tick += _labyrinthTimer_IncreaseHeight_Tick;
+        }
+
+
+        #endregion
+
+
         #region Methods
+
+        private void _labyrinthTimer_IncreaseHeight_Tick(object? sender, EventArgs e)
+        {
+            ++VerticalSize;
+        }
+
+        public void StartGame()
+        {
+            _labyrinthTimer?.Start();
+        }
+
 
         private void fillCells()
         {
@@ -289,9 +308,6 @@ namespace MathematicsOfDesign.Controls
         {
             var lab = (LabyrinthEuler)d;
             int newY = (int)baseValue;
-
-            if (newY >= lab.Cells.Count - 10)
-                ++lab.VerticalSize;
 
             if (lab.Cells[newY][lab.PlayerX])
                 return lab.PlayerY;

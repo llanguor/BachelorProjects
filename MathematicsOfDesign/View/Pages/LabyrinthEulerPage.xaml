@@ -29,7 +29,7 @@
             <controls:LabyrinthEuler
                 x:Name="Labyrinth"
                 VerticalSize="{Binding VerticalSize, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-                HorizontalSize="{Binding HorizontalSize, Mode=OneWay, UpdateSourceTrigger=PropertyChanged}"/>
+                HorizontalSize="{Binding HorizontalSize, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
         </ScrollViewer>
     </Grid>
 </Page>

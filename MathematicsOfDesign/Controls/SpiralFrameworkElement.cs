@@ -32,7 +32,7 @@ public class SpiralFrameworkElement: CustomFrameworkElementBase
         Pen pen = new Pen(Brushes.Green, 2);
         Brush brush = Brushes.Green;
         
-        _angleRotateStart = (_angleRotateStart + 0.7) %360;
+        _angleRotateStart = (_angleRotateStart + 0.7) %720;
 
         double circleCount = 10;
         double angleRotateDelta = 360/(circleCount+1.0/2);
