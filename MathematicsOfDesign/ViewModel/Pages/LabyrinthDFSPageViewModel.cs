@@ -1,35 +1,33 @@
-﻿using DistributedSystems.LaboratoryWork.Nuget.Command;
-using DistributedSystems.LaboratoryWork.Nuget.Dialog;
+﻿using DistributedSystems.LaboratoryWork.Nuget.Dialog;
 using DistributedSystems.LaboratoryWork.Nuget.Navigation;
 using DistributedSystems.LaboratoryWork.Nuget.ViewModel;
 using System;
 using System.Collections.Generic;
+using System.Collections.ObjectModel;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
-using System.Windows.Input;
 
 namespace MathematicsOfDesign.ViewModel.Pages
 {
-    internal class LabyrinthEulerViewModel : PageViewModelBase
+    internal class LabyrinthDFSPageViewModel : PageViewModelBase
     {
         #region Fields
 
-        private int _horizontalSize = 30;
-        private int _verticalSize = 30;
+        private int _horizontalSize = 150;
+        private int _verticalSize = 150;
 
         #endregion
 
         #region Constructor
 
-        public LabyrinthEulerViewModel(NavigationManager navigationManager, IDialogAware dialogAware) :
+        public LabyrinthDFSPageViewModel(NavigationManager navigationManager, IDialogAware dialogAware) :
             base(navigationManager)
         {
-          
+
         }
 
         #endregion
-
 
         #region Properties
 

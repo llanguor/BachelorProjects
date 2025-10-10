@@ -22,14 +22,33 @@
 
             <TextBlock Text="Клеток по вертикали:" Margin="0,13,0,0"/>
             <TextBox Text="{Binding VerticalSize, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
+
+            <TextBlock 
+                Text="--- Количество очков ---" 
+                Margin="0,40,0,0"
+                HorizontalAlignment="Center" 
+                VerticalAlignment="Center"
+                Foreground="DarkGoldenrod"
+                FontWeight="Bold"/>
+            <TextBlock 
+                Text="{Binding Points, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                Margin="0,5,0,0"
+                HorizontalAlignment="Center"
+                VerticalAlignment="Center"
+                FontSize="40"
+                Foreground="DarkGoldenrod"
+                FontWeight="SemiBold"
+                />
         </StackPanel>
-        <ScrollViewer x:Name="LabyrinthScrollViewer" 
+        <ScrollViewer x:Name="labyrinthScrollViewer" 
                       VerticalScrollBarVisibility="Hidden" 
                       Grid.Column="2" >
             <controls:LabyrinthEuler
-                x:Name="Labyrinth"
+                x:Name="labyrinth"
+                EndGameCommand="{Binding EndGameCommand}"
                 VerticalSize="{Binding VerticalSize, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-                HorizontalSize="{Binding HorizontalSize, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
+                HorizontalSize="{Binding HorizontalSize, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                Points="{Binding Points, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
         </ScrollViewer>
     </Grid>
 </Page>

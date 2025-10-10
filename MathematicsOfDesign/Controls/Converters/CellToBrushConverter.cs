@@ -25,10 +25,11 @@ namespace MathematicsOfDesign.Controls.Converters
             bool cellValue = (bool)values[0];
             int playerX = (int)values[1];
             int playerY = (int)values[2];
-            int currentX = (int)values[3];
-            int currentY = (int)values[4];
+            bool isPlayerVisible = (bool)values[3];
+            int currentX = (int)values[4];
+            int currentY = (int)values[5];
 
-            if (currentX == playerX && currentY == playerY)
+            if (isPlayerVisible && currentX == playerX && currentY == playerY)
                 return Brushes.Red;
 
             return cellValue ? Brushes.Black : Brushes.Transparent;

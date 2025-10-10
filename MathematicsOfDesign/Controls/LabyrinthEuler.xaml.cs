@@ -3,6 +3,7 @@ using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Linq;
+using System.Printing.IndexedProperties;
 using System.Text;
 using System.Threading.Tasks;
 using System.Windows;
@@ -23,12 +24,16 @@ namespace MathematicsOfDesign.Controls
     public partial class LabyrinthEuler : UserControl
     {
 
-        #region Fields and Properties
+        #region Fields
 
+        Random _random = new();
 
         System.Windows.Threading.DispatcherTimer _labyrinthTimer = new();
 
-        Random _random = new Random();
+        #endregion
+
+
+        #region Properties
 
         public ObservableCollection<ObservableCollection<bool>> Cells { get; }
 
@@ -43,7 +48,7 @@ namespace MathematicsOfDesign.Controls
             Cells = new();
             fillCells();
 
-            _labyrinthTimer.Interval = new TimeSpan(0, 0, 2);
+            _labyrinthTimer.Interval = new TimeSpan(0, 0, 0, 0, 3000);
             _labyrinthTimer.Tick += _labyrinthTimer_IncreaseHeight_Tick;
         }
 
@@ -51,18 +56,68 @@ namespace MathematicsOfDesign.Controls
         #endregion
 
 
-        #region Methods
+        #region Events
 
         private void _labyrinthTimer_IncreaseHeight_Tick(object? sender, EventArgs e)
         {
-            ++VerticalSize;
+            MoveCells(1);
+            if (PlayerY - 2 < 0)
+            {
+                EndGame();
+            }
+            else
+            {
+                PlayerY -= 2;
+            }
         }
 
-        public void StartGame()
+        #endregion
+
+
+        #region Methods
+
+        private void MoveCells(int count)
         {
-            _labyrinthTimer?.Start();
+            for(int i = 0; i < count * 2 && Cells.Count > 3; i++)
+            {
+                Cells.RemoveAt(0);
+            }
+            
+            arrangeValuesInCells();
         }
 
+        public void StartNewGame()
+        {
+            if (IsGameStarted)
+                EndGame();
+
+            PlayerY = 1;
+            PlayerX = 1;
+            Points = 0;
+
+            fillCells();
+            IsPlayerVisible = true;
+            IsGameStarted = true;
+        }
+
+        public void EndGame()
+        {
+            PauseGame();
+            IsPlayerVisible = false;
+            EndGameCommand.Execute(this);
+        }
+
+        public void PauseGame()
+        {
+            IsGameStarted = false;
+            _labyrinthTimer.Stop();
+        }
+
+        public void UnpauseGame()
+        {
+            IsGameStarted = true;
+            _labyrinthTimer.Start();
+        }
 
         private void fillCells()
         {
@@ -126,46 +181,67 @@ namespace MathematicsOfDesign.Controls
                         continue;
                     }
                 }
-
             }
         }
 
         public void Move(int dx, int dy)
         {
-            int newX = PlayerX + dx;
-            int newY = PlayerY + dy;
-
-            if (newX >= 0 && newX < HorizontalSize && newY >= 0 && newY < VerticalSize)
-            {
-                PlayerX = newX;
-                PlayerY = newY;
-            }
+            PlayerX += dx;
+            PlayerY += dy;
         }
-
 
         #endregion
 
 
         #region DependencyProperties
 
-        public int StartRowToShow
+        public int Points
         {
             get =>
-                (int)GetValue(StartRowToShowProperty);
+                (int)GetValue(PointsProperty);
 
             set =>
-                SetValue(StartRowToShowProperty, value);
+                SetValue(PointsProperty, value);
         }
 
-        public static readonly DependencyProperty StartRowToShowProperty =
+        public static readonly DependencyProperty PointsProperty =
             DependencyProperty.Register(
-                nameof(StartRowToShow),
+                nameof(Points),
                 typeof(int),
                 typeof(LabyrinthEuler),
-                new FrameworkPropertyMetadata(
-                    0,
-                    FrameworkPropertyMetadataOptions.BindsTwoWayByDefault));
+                 new FrameworkPropertyMetadata(0));
 
+        public bool IsPlayerVisible
+        {
+            get =>
+                (bool)GetValue(IsPlayerVisibleProperty);
+
+            set =>
+                SetValue(IsPlayerVisibleProperty, value);
+        }
+
+        public static readonly DependencyProperty IsPlayerVisibleProperty =
+            DependencyProperty.Register(
+                nameof(IsPlayerVisible),
+                typeof(bool),
+                typeof(LabyrinthEuler),
+                 new FrameworkPropertyMetadata(true));
+
+        public bool IsGameStarted
+        {
+            get =>
+                (bool)GetValue(IsGameStartedProperty);
+
+            set =>
+                SetValue(IsGameStartedProperty, value);
+        }
+
+        public static readonly DependencyProperty IsGameStartedProperty =
+            DependencyProperty.Register(
+                nameof(IsGameStarted),
+                typeof(bool),
+                typeof(LabyrinthEuler),
+                 new FrameworkPropertyMetadata(false));
 
         public int VerticalSize
         {
@@ -209,12 +285,23 @@ namespace MathematicsOfDesign.Controls
 
         private static object CoerceSize(DependencyObject d, object baseValue)
         {
+
+            if (d is not LabyrinthEuler labyrinth)
+            {
+                throw new ArgumentException("Method can only be called from LabyrinthEuler");
+            }
+
+            labyrinth.PauseGame();
+
             int value = (int)baseValue;
             if (value % 2 == 0)
                 ++value;
 
-            if (value < 3) return 3;
-            if (value > 1000) return 1000;
+            if (value < 3) 
+                return 3;
+
+            if (value > 1000) 
+                return 1000;
 
             return value;
         }
@@ -229,7 +316,7 @@ namespace MathematicsOfDesign.Controls
                 throw new ArgumentException("Method can only be called from LabyrinthEuler");
             }
 
-            labyrinth.fillCells();
+            labyrinth.StartNewGame();
         }
 
         private static void VerticalSizePropertyChangedCallback(
@@ -243,12 +330,11 @@ namespace MathematicsOfDesign.Controls
 
             if ((int)eventArgs.NewValue <= (int)eventArgs.OldValue)
             {
-                labyrinth.PlayerX = 1;
-                labyrinth.PlayerY = 1;
-                labyrinth.fillCells();
+                labyrinth.StartNewGame();
             }
             else
             {
+                labyrinth.UnpauseGame();
                 labyrinth.arrangeValuesInCells();
             }
         }
@@ -298,22 +384,72 @@ namespace MathematicsOfDesign.Controls
             var lab = (LabyrinthEuler)d;
             int newX = (int)baseValue;
 
-            if (lab.Cells[lab.PlayerY][newX])
+            if (newX <= 0 ||
+                newX >= lab.HorizontalSize ||
+                lab.Cells[lab.PlayerY][newX])
+            {
                 return lab.PlayerX;
+            }
             else
+            {
                 return newX;
+            }    
         }
+
 
         private static object CoercePlayerY(DependencyObject d, object baseValue)
         {
             var lab = (LabyrinthEuler)d;
             int newY = (int)baseValue;
 
-            if (lab.Cells[newY][lab.PlayerX])
+            if (!lab._labyrinthTimer.IsEnabled && lab.PlayerY == 1 && newY == 2)
+            {
+                lab._labyrinthTimer.Start();
+            }
+
+            if (newY >= lab.Cells.Count - 1)
+            {
+                lab.MoveCells(3);
+                lab.Points += 30;
+                return lab.PlayerY - 6;
+            }
+
+            if (newY < 0 ||
+                newY >= lab.VerticalSize ||
+                lab.Cells[newY][lab.PlayerX])
+            {
                 return lab.PlayerY;
+            }
             else
-                return newY; 
+            {
+                if(newY > lab.PlayerY) 
+                {
+                    lab.Points += 1;
+                }
+                
+                return newY;
+            }
         }
+
+        #endregion
+
+
+        #region DependencyProperties Commands
+
+        public ICommand EndGameCommand
+        {
+            get =>
+                (ICommand)GetValue(EndGameCommandProperty);
+
+            set =>
+                SetValue(EndGameCommandProperty, value);
+        }
+
+        public static readonly DependencyProperty EndGameCommandProperty
+            = DependencyProperty.Register(
+                nameof(EndGameCommand),
+                typeof(ICommand),
+                typeof(LabyrinthEuler));
 
         #endregion
 

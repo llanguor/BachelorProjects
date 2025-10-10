@@ -22,7 +22,7 @@ namespace MathematicsOfDesign.View.Pages
         public LabyrinthDFSPage()
         {
             InitializeComponent();
-            DataContext = App.Container.Resolve<LabyrinthDFSViewModel>();
+            DataContext = App.Container.Resolve<LabyrinthDFSPageViewModel>();
         }
     }
 }

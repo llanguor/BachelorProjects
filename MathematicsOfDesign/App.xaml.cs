@@ -129,8 +129,8 @@ public partial class App : Application
     {
         Container.Register<SnowflakePageViewModel>(Reuse.Singleton);
         Container.Register<SpiralPageViewModel>(Reuse.Singleton);
-        Container.Register<LabyrinthDFSViewModel>(Reuse.Singleton);
-        Container.Register<LabyrinthEulerViewModel>(Reuse.Singleton);
+        Container.Register<LabyrinthDFSPageViewModel>(Reuse.Singleton);
+        Container.Register<LabyrinthEulerPageViewModel>(Reuse.Singleton);
         return this;
     }
 
