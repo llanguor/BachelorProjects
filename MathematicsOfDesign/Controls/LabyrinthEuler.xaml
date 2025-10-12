@@ -7,12 +7,20 @@
              xmlns:converters="clr-namespace:MathematicsOfDesign.Controls.Converters"
              mc:Ignorable="d"
              SnapsToDevicePixels="True"
-             UseLayoutRounding="True">
+             UseLayoutRounding="True"
+             Focusable="True"
+             FocusManager.IsFocusScope="True">
     <UserControl.Resources>
         <converters:CellToBrushConverter x:Key="CellToBrushConverter"/>
     </UserControl.Resources>
-    <Grid >
+    <Grid>
         <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto">
+            <ScrollViewer.InputBindings>
+                <KeyBinding Key="Left"  Command="{Binding OnMoveLeftCommand,  RelativeSource={RelativeSource AncestorType=local:LabyrinthEuler}}"/>
+                <KeyBinding Key="Right" Command="{Binding OnMoveRightCommand, RelativeSource={RelativeSource AncestorType=local:LabyrinthEuler}}"/>
+                <KeyBinding Key="Up"    Command="{Binding OnMoveUpCommand,    RelativeSource={RelativeSource AncestorType=local:LabyrinthEuler}}"/>
+                <KeyBinding Key="Down"  Command="{Binding OnMoveDownCommand,  RelativeSource={RelativeSource AncestorType=local:LabyrinthEuler}}"/>
+            </ScrollViewer.InputBindings>
             <Grid HorizontalAlignment="Center" VerticalAlignment="Center">
                 <ItemsControl 
                     ItemsSource="{Binding Cells, RelativeSource={RelativeSource AncestorType=local:LabyrinthEuler}}"

@@ -25,38 +25,6 @@ namespace MathematicsOfDesign.View.Pages
         {
             InitializeComponent();
             DataContext = App.Container.Resolve<LabyrinthEulerPageViewModel>();
-
-            this.PreviewKeyDown += LabyrinthEulerPage_PreviewKeyDown;
-            this.Loaded += (s, e) => labyrinth.Focus();
-
         }
-
-        private void LabyrinthEulerPage_PreviewKeyDown(object sender, KeyEventArgs e)
-        {
-            switch (e.Key)
-            {
-                case Key.Up:
-                    labyrinth.Move(0, -1); 
-                    e.Handled = true; 
-                    break;
-
-                case Key.Down:
-                    labyrinth.Move(0, 1); 
-                    e.Handled = true;
-                    break;
-
-                case Key.Left:
-                    labyrinth.Move(-1, 0); 
-                    e.Handled = true; 
-                    break;
-
-                case Key.Right:
-                    labyrinth.Move(1, 0); 
-                    e.Handled = true;
-                    break;
-            }
-        }
-
-
     }
 }

@@ -60,16 +60,16 @@ public class SpiralFrameworkElement: CustomFrameworkElementBase
 
         while (true)
         {
-            if (r > R) // маленький кружок не помещается на окружности
+            if (r > R) 
                 break;
 
-            double theta = 2 * Math.Asin(r / R);  // угол дуги, занимаемой кружком
+            double theta = 2 * Math.Asin(r / R); 
             if (angleSum + theta > 2 * Math.PI)
                 break;
 
             angleSum += theta;
             N++;
-            r *= k;  // увеличиваем радиус следующего кружка
+            r *= k; 
         }
 
         return N;

@@ -7,7 +7,9 @@
       xmlns:controls ="clr-namespace:MathematicsOfDesign.Controls"
       mc:Ignorable="d" 
       Title="LabyrinthEulerPage"      
-      FontSize="15">
+      FontSize="15"
+      Focusable="True"
+      FocusManager.IsFocusScope="True">
     
     <Grid Margin="10">
         <Grid.ColumnDefinitions>

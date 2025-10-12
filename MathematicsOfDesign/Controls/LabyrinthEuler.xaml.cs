@@ -1,4 +1,5 @@
-﻿using MathematicsOfDesign.ViewModel.Pages;
+﻿using DistributedSystems.LaboratoryWork.Nuget.Command;
+using MathematicsOfDesign.ViewModel.Pages;
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
@@ -45,8 +46,12 @@ namespace MathematicsOfDesign.Controls
             Cells = new();
             FillCells();
 
-            _labyrinthTimer.Interval = new TimeSpan(0, 0, 0, 0, 3000);
+            _labyrinthTimer.Interval = new TimeSpan(0, 0, 0, 0, 2000);
             _labyrinthTimer.Tick += _labyrinthTimer_IncreaseHeight_Tick;
+            OnMoveLeftCommand = new RelayCommand(_ => Move(-1, 0));
+            OnMoveRightCommand = new RelayCommand(_ => Move(1, 0));
+            OnMoveUpCommand = new RelayCommand(_ => Move(0, -1));
+            OnMoveDownCommand = new RelayCommand(_ => Move(0, 1));
         }
 
 
@@ -182,7 +187,7 @@ namespace MathematicsOfDesign.Controls
             }
         }
 
-        public void Move(int dx, int dy)
+        private void Move(int dx, int dy)
         {
             PlayerX += dx;
             PlayerY += dy;
@@ -477,6 +482,66 @@ namespace MathematicsOfDesign.Controls
         public static readonly DependencyProperty EndGameCommandProperty
             = DependencyProperty.Register(
                 nameof(EndGameCommand),
+                typeof(ICommand),
+                typeof(LabyrinthEuler));
+
+        public ICommand OnMoveLeftCommand
+        {
+            get =>
+                (ICommand)GetValue(OnMoveLeftCommandProperty);
+
+            set =>
+                SetValue(OnMoveLeftCommandProperty, value);
+        }
+
+        public static readonly DependencyProperty OnMoveLeftCommandProperty
+            = DependencyProperty.Register(
+                nameof(OnMoveLeftCommand),
+                typeof(ICommand),
+                typeof(LabyrinthEuler));
+
+        public ICommand OnMoveRightCommand
+        {
+            get =>
+                (ICommand)GetValue(OnMoveRightCommandProperty);
+
+            set =>
+                SetValue(OnMoveRightCommandProperty, value);
+        }
+
+        public static readonly DependencyProperty OnMoveRightCommandProperty
+            = DependencyProperty.Register(
+                nameof(OnMoveRightCommand),
+                typeof(ICommand),
+                typeof(LabyrinthEuler));
+
+        public ICommand OnMoveUpCommand
+        {
+            get =>
+                (ICommand)GetValue(OnMoveUpCommandProperty);
+
+            set =>
+                SetValue(OnMoveUpCommandProperty, value);
+        }
+
+        public static readonly DependencyProperty OnMoveUpCommandProperty
+            = DependencyProperty.Register(
+                nameof(OnMoveUpCommand),
+                typeof(ICommand),
+                typeof(LabyrinthEuler));
+
+        public ICommand OnMoveDownCommand
+        {
+            get =>
+                (ICommand)GetValue(OnMoveDownCommandProperty);
+
+            set =>
+                SetValue(OnMoveDownCommandProperty, value);
+        }
+
+        public static readonly DependencyProperty OnMoveDownCommandProperty
+            = DependencyProperty.Register(
+                nameof(OnMoveDownCommand),
                 typeof(ICommand),
                 typeof(LabyrinthEuler));
 

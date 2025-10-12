@@ -67,7 +67,7 @@ namespace MathematicsOfDesign.Controls
 
         private void arrangeValuesInCells()
         {
-            List<(int i, int j)> avalaibleNeighbours = new();
+            List<(int i, int j)> availableNeighbors = new();
             Stack<(int i, int j)> stack = new();
             int iRoomSize = VerticalSize / 2;
             int jRoomSize = HorizontalSize / 2;
@@ -79,21 +79,21 @@ namespace MathematicsOfDesign.Controls
 
             do
             {
-                avalaibleNeighbours.Clear();
+                availableNeighbors.Clear();
 
                 if (currentRoom.i > 0 && !visitedRooms[currentRoom.i - 1, currentRoom.j])
-                    avalaibleNeighbours.Add((currentRoom.i - 1, currentRoom.j));
+                    availableNeighbors.Add((currentRoom.i - 1, currentRoom.j));
                 if (currentRoom.j > 0 && !visitedRooms[currentRoom.i, currentRoom.j - 1])
-                    avalaibleNeighbours.Add((currentRoom.i, currentRoom.j - 1));
+                    availableNeighbors.Add((currentRoom.i, currentRoom.j - 1));
                 if (currentRoom.i < iRoomSize - 1 && !visitedRooms[currentRoom.i + 1, currentRoom.j])
-                    avalaibleNeighbours.Add((currentRoom.i + 1, currentRoom.j));
+                    availableNeighbors.Add((currentRoom.i + 1, currentRoom.j));
                 if (currentRoom.j < jRoomSize - 1 && !visitedRooms[currentRoom.i, currentRoom.j + 1])
-                    avalaibleNeighbours.Add((currentRoom.i, currentRoom.j + 1));
+                    availableNeighbors.Add((currentRoom.i, currentRoom.j + 1));
 
-                if (avalaibleNeighbours.Count > 0)
+                if (availableNeighbors.Count > 0)
                 {
-                    var nextNeighbourId = _random.Next(0, avalaibleNeighbours.Count);
-                    var nextRoom = avalaibleNeighbours[nextNeighbourId];
+                    var nextNeighbourId = _random.Next(0, availableNeighbors.Count);
+                    var nextRoom = availableNeighbors[nextNeighbourId];
                     (int i, int j) wallToRemove = (
                         (nextRoom.i * 2 + 1 + currentRoom.i * 2 + 1) / 2,
                         (nextRoom.j * 2 + 1 + currentRoom.j * 2 + 1) / 2);

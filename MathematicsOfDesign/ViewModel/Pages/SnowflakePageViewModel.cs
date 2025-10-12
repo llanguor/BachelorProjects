@@ -13,7 +13,8 @@ public class SnowflakePageViewModel : PageViewModelBase
     
     #endregion
     
-    #region Constructor
+
+    #region Constructors
 
     public SnowflakePageViewModel(NavigationManager navigationManager, IDialogAware dialogAware) :
         base(navigationManager)
@@ -23,6 +24,7 @@ public class SnowflakePageViewModel : PageViewModelBase
     
     #endregion
     
+
     #region Properties
     
     public int LinesCount

@@ -6,7 +6,6 @@ namespace MathematicsOfDesign.ViewModel.Pages;
 
 public class SpiralPageViewModel : PageViewModelBase
 {
-
     #region Constructor
 
     public SpiralPageViewModel(NavigationManager navigationManager, IDialogAware dialogAware) :

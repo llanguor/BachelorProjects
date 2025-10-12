@@ -113,6 +113,7 @@ namespace MathematicsOfDesign.ViewModel.Pages
 
         #endregion
 
+
         #region Commands
 
         public ICommand ToggleCirclePickerCommand => new RelayCommand(_ =>
