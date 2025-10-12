@@ -299,7 +299,7 @@ namespace MathematicsOfDesign.Controls
             }
             else
             {
-                chaos._tempCircle.Speed = new Vector(chaos.TempVectorX*2, chaos.TempVectorY*2);
+                chaos._tempCircle.Speed = new Vector(chaos.TempVectorX * 1.8, chaos.TempVectorY * 1.8);
                 chaos.Circles.Add((Circle)chaos._tempCircle.Clone());
             }
 
