@@ -18,9 +18,6 @@ using System.Windows.Shapes;
 
 namespace MathematicsOfDesign.Controls
 {
-    /// <summary>
-    /// Interaction logic for LabyrinthEuler.xaml
-    /// </summary>
     public partial class LabyrinthEuler : UserControl
     {
 
@@ -35,7 +32,7 @@ namespace MathematicsOfDesign.Controls
 
         #region Properties
 
-        public ObservableCollection<ObservableCollection<bool>> Cells { get; }
+        public ObservableCollection<List<bool>> Cells { get; }
 
         #endregion
 
@@ -46,7 +43,7 @@ namespace MathematicsOfDesign.Controls
         {
             InitializeComponent();
             Cells = new();
-            fillCells();
+            FillCells();
 
             _labyrinthTimer.Interval = new TimeSpan(0, 0, 0, 0, 3000);
             _labyrinthTimer.Tick += _labyrinthTimer_IncreaseHeight_Tick;
@@ -81,9 +78,10 @@ namespace MathematicsOfDesign.Controls
             for(int i = 0; i < count * 2 && Cells.Count > 3; i++)
             {
                 Cells.RemoveAt(0);
+                ++LabyrinthHeight;
             }
             
-            arrangeValuesInCells();
+            ArrangeValuesInCells();
         }
 
         public void StartNewGame()
@@ -95,7 +93,7 @@ namespace MathematicsOfDesign.Controls
             PlayerX = 1;
             Points = 0;
 
-            fillCells();
+            FillCells();
             IsPlayerVisible = true;
             IsGameStarted = true;
         }
@@ -113,22 +111,22 @@ namespace MathematicsOfDesign.Controls
             _labyrinthTimer.Stop();
         }
 
-        public void UnpauseGame()
+        public void UnPauseGame()
         {
             IsGameStarted = true;
             _labyrinthTimer.Start();
         }
 
-        private void fillCells()
+        private void FillCells()
         {
             Cells.Clear();
-            initCells();
-            arrangeValuesInCells();
+            InitCells();
+            ArrangeValuesInCells();
         }
 
-        private void initCells()
+        private void InitCells()
         {
-            var row = new ObservableCollection<bool>();
+            var row = new List<bool>();
             for (int j = 0; j < HorizontalSize; j++)
             {
                 row.Add(true);
@@ -136,7 +134,7 @@ namespace MathematicsOfDesign.Controls
             Cells.Add(row);
         }
 
-        private void arrangeValuesInCells()
+        private void ArrangeValuesInCells()
         {
             for (int c = Cells.Count; c < VerticalSize; c+=2)
             {
@@ -144,14 +142,14 @@ namespace MathematicsOfDesign.Controls
                 int center = c;
                 int end = c + 1;
 
-                var row = new ObservableCollection<bool>();
+                var row = new List<bool>();
                 for (int j = 0; j < HorizontalSize; j++)
                 {
                     row.Add(j == 0 || j == HorizontalSize - 1);
                 }
                 Cells.Add(row);
 
-                row = new ObservableCollection<bool>();
+                row = new List<bool>();
                 for (int j = 0; j < HorizontalSize; j++)
                 {
                     row.Add(true);
@@ -194,6 +192,20 @@ namespace MathematicsOfDesign.Controls
 
 
         #region DependencyProperties
+
+        public Brush BorderColor
+        {
+            get => (Brush)GetValue(BorderColorProperty);
+            set => SetValue(BorderColorProperty, value);
+        }
+
+        public static readonly DependencyProperty BorderColorProperty =
+            DependencyProperty.Register(
+                nameof(BorderColor),
+                typeof(Brush),
+                typeof(LabyrinthEuler),
+                new FrameworkPropertyMetadata(
+                    new SolidColorBrush(Color.FromRgb(40, 10, 42))));
 
         public int Points
         {
@@ -283,6 +295,23 @@ namespace MathematicsOfDesign.Controls
                     HorizontalSizePropertyChangedCallback,
                     CoerceSize));
 
+        public int LabyrinthHeight
+        {
+            get =>
+                (int)GetValue(LabyrinthHeightProperty);
+
+            set =>
+                SetValue(LabyrinthHeightProperty, value);
+        }
+
+        public static readonly DependencyProperty LabyrinthHeightProperty =
+            DependencyProperty.Register(
+                nameof(LabyrinthHeight),
+                typeof(int),
+                typeof(LabyrinthEuler),
+                new FrameworkPropertyMetadata(0));
+
+
         private static object CoerceSize(DependencyObject d, object baseValue)
         {
 
@@ -334,8 +363,8 @@ namespace MathematicsOfDesign.Controls
             }
             else
             {
-                labyrinth.UnpauseGame();
-                labyrinth.arrangeValuesInCells();
+                labyrinth.UnPauseGame();
+                labyrinth.ArrangeValuesInCells();
             }
         }
 
@@ -409,9 +438,9 @@ namespace MathematicsOfDesign.Controls
 
             if (newY >= lab.Cells.Count - 1)
             {
-                lab.MoveCells(3);
+                lab.MoveCells(2);
                 lab.Points += 30;
-                return lab.PlayerY - 6;
+                return lab.PlayerY - 4;
             }
 
             if (newY < 0 ||

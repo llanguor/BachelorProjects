@@ -122,6 +122,7 @@ public partial class App : Application
         Container.Register<SpiralPage>(Reuse.Singleton);
         Container.Register<LabyrinthDFSPage>(Reuse.Singleton);
         Container.Register<LabyrinthEulerPage>(Reuse.Singleton);
+        Container.Register<ChaosPage>(Reuse.Singleton);
         return this;
     }
 
@@ -131,6 +132,7 @@ public partial class App : Application
         Container.Register<SpiralPageViewModel>(Reuse.Singleton);
         Container.Register<LabyrinthDFSPageViewModel>(Reuse.Singleton);
         Container.Register<LabyrinthEulerPageViewModel>(Reuse.Singleton);
+        Container.Register<ChaosPageViewModel>(Reuse.Singleton);
         return this;
     }
 

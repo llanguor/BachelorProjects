@@ -2,10 +2,16 @@
 <Project ToolsVersion="Current" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
   <PropertyGroup />
   <ItemGroup>
+    <Compile Update="Controls\Chaos.xaml.cs">
+      <SubType>Code</SubType>
+    </Compile>
     <Compile Update="Controls\LabyrinthDFS.xaml.cs">
       <SubType>Code</SubType>
     </Compile>
     <Compile Update="Controls\LabyrinthEuler.xaml.cs">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Update="View\Pages\ChaosPage.xaml.cs">
       <SubType>Code</SubType>
     </Compile>
     <Compile Update="View\Pages\LabyrinthDFSPage.xaml.cs">
@@ -16,10 +22,16 @@
     </Compile>
   </ItemGroup>
   <ItemGroup>
+    <Page Update="Controls\Chaos.xaml">
+      <SubType>Designer</SubType>
+    </Page>
     <Page Update="Controls\LabyrinthDFS.xaml">
       <SubType>Designer</SubType>
     </Page>
     <Page Update="Controls\LabyrinthEuler.xaml">
+      <SubType>Designer</SubType>
+    </Page>
+    <Page Update="View\Pages\ChaosPage.xaml">
       <SubType>Designer</SubType>
     </Page>
     <Page Update="View\Pages\LabyrinthDFSPage.xaml">

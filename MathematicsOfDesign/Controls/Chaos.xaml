@@ -1,0 +1,76 @@
+﻿<UserControl x:Class="MathematicsOfDesign.Controls.Chaos"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
+             xmlns:controls="clr-namespace:MathematicsOfDesign.Controls"
+             xmlns:converters="clr-namespace:DistributedSystems.LaboratoryWork.Nuget.Converters;assembly=DistributedSystems.LaboratoryWork.Nuget"
+             xmlns:nestedMultiBinding="clr-namespace:MathematicsOfDesign.Utils.NestedMultiBinding"
+             xmlns:system="clr-namespace:System;assembly=mscorlib"
+             mc:Ignorable="d">
+
+    <Border BorderBrush="DarkSlateGray"
+            Background="AliceBlue"
+            BorderThickness="1">
+        <ItemsControl Margin="-3,-3,-3,-3" ItemsSource="{Binding Circles, RelativeSource={RelativeSource Mode=FindAncestor, AncestorType={x:Type controls:Chaos}}}">
+            <ItemsControl.ItemsPanel>
+                <ItemsPanelTemplate>
+                    <Canvas />
+                </ItemsPanelTemplate>
+            </ItemsControl.ItemsPanel>
+
+            <ItemsControl.ItemTemplate>
+                <DataTemplate>
+                    <Ellipse Fill="{Binding ItemsBrush, RelativeSource={RelativeSource Mode=FindAncestor, AncestorType={x:Type controls:Chaos}}}">
+                        <Ellipse.Width>
+                            <MultiBinding Converter="{converters:ArithmeticConverter}"
+                                              ConverterParameter="{x:Static converters:ArithmeticConverter+Operators.Multiply}">
+                                <Binding Path="Radius" Mode="OneWay" />
+                                <Binding>
+                                    <Binding.Source>
+                                        <system:Double>2.0</system:Double>
+                                    </Binding.Source>
+                                </Binding>
+                            </MultiBinding>
+                        </Ellipse.Width>
+                        <Ellipse.Height>
+                            <MultiBinding Converter="{converters:ArithmeticConverter}"
+                                              ConverterParameter="{x:Static converters:ArithmeticConverter+Operators.Multiply}">
+                                <Binding Path="Radius" Mode="OneWay" />
+                                <Binding>
+                                    <Binding.Source>
+                                        <system:Double>2.0</system:Double>
+                                    </Binding.Source>
+                                </Binding>
+                            </MultiBinding>
+                        </Ellipse.Height>
+                    </Ellipse>
+                </DataTemplate>
+            </ItemsControl.ItemTemplate>
+
+            <ItemsControl.ItemContainerStyle>
+                <Style TargetType="ContentPresenter">
+                    <Setter Property="Canvas.Left">
+                        <Setter.Value>
+                            <MultiBinding Converter="{converters:ArithmeticConverter}"
+                                  ConverterParameter="{x:Static converters:ArithmeticConverter+Operators.Minus}">
+                                <Binding Path="X" />
+                                <Binding Path="Radius" />
+                            </MultiBinding>
+                        </Setter.Value>
+                    </Setter>
+
+                    <Setter Property="Canvas.Top">
+                        <Setter.Value>
+                            <MultiBinding Converter="{converters:ArithmeticConverter}"
+                                  ConverterParameter="{x:Static converters:ArithmeticConverter+Operators.Minus}">
+                                <Binding Path="Y" />
+                                <Binding Path="Radius" />
+                            </MultiBinding>
+                        </Setter.Value>
+                    </Setter>
+                </Style>
+            </ItemsControl.ItemContainerStyle>
+        </ItemsControl>
+    </Border>
+</UserControl>

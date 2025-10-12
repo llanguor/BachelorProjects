@@ -40,20 +40,19 @@ public class SnowflakeFrameworkElement : CustomFrameworkElementBase
 
         var phi = 0;
         var i = 1;
-        var startCoords = MathMethods.PolarToCartesian(radiuses[i], phi);
-        var startPoint = new Point(startCoords.Item1+CenterX, startCoords.Item2+CenterY);
+        var startCords = MathMethods.PolarToCartesian(radiuses[i], phi);
+        var startPoint = new Point(startCords.Item1+CenterX, startCords.Item2+CenterY);
         
         while (phi < 360)
         {
             i = ++i%2;
             phi+= angle;
-            var endCoords = MathMethods.PolarToCartesian(radiuses[i], phi);
-            var endPoint = new Point(endCoords.Item1+CenterX, endCoords.Item2+CenterY);
+            var endCords = MathMethods.PolarToCartesian(radiuses[i], phi);
+            var endPoint = new Point(endCords.Item1+CenterX, endCords.Item2+CenterY);
             
             dc.DrawLine(pen, startPoint, endPoint);
             startPoint = endPoint;
         }
-        // 
     }
 
     #endregion

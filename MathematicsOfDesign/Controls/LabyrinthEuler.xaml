@@ -42,6 +42,9 @@
                                                     <Binding Path="PlayerX" RelativeSource="{RelativeSource AncestorType=local:LabyrinthEuler}"/>
                                                     <Binding Path="PlayerY" RelativeSource="{RelativeSource AncestorType=local:LabyrinthEuler}"/>
                                                     <Binding Path="IsPlayerVisible" RelativeSource="{RelativeSource AncestorType=local:LabyrinthEuler}"/>
+                                                    <!-- color -->
+                                                    <Binding Path="BorderColor" RelativeSource="{RelativeSource AncestorType=local:LabyrinthEuler}"/>
+                                                    <Binding Path="LabyrinthHeight" RelativeSource="{RelativeSource AncestorType=local:LabyrinthEuler}"/>
                                                     <!-- indexes of items -->
                                                     <Binding Path="(ItemsControl.AlternationIndex)"
                                                             RelativeSource="{RelativeSource Mode=FindAncestor,

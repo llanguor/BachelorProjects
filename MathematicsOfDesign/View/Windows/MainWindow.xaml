@@ -9,19 +9,23 @@
         SizeToContent="Manual"
         WindowStartupLocation="CenterScreen"
         FontSize="15">
-    <TabControl x:Name="Tabs">
-        <TabItem Header="1.4 Labyrinth Euler">
-            <Frame x:Name="LabyrinthEulerFrame"/>
-        </TabItem>
-        <TabItem Header="1.3 Labyrinth DFS">
-            <Frame x:Name="LabyrinthDFSFrame"/>
-        </TabItem>
-        <TabItem Header="1.2 Spiral">
-            <Frame x:Name="SpiralFrame"/>
-        </TabItem>
-        <TabItem Header="1.1 Snowflake">
-            <Frame x:Name="SnowflakeFrame"/>
-        </TabItem>
-       
-    </TabControl>
+    <Grid>
+        <TabControl x:Name="Tabs">
+            <TabItem Header="3 Chaos">
+                <Frame x:Name="ChaosFrame"/>
+            </TabItem>
+            <TabItem Header="2.2 Labyrinth Euler">
+                <Frame x:Name="LabyrinthEulerFrame"/>
+            </TabItem>
+            <TabItem Header="2.1 Labyrinth DFS">
+                <Frame x:Name="LabyrinthDFSFrame"/>
+            </TabItem>
+            <TabItem Header="1.2 Spiral">
+                <Frame x:Name="SpiralFrame"/>
+            </TabItem>
+            <TabItem Header="1.1 Snowflake">
+                <Frame x:Name="SnowflakeFrame"/>
+            </TabItem>
+        </TabControl>
+    </Grid>
 </Window>

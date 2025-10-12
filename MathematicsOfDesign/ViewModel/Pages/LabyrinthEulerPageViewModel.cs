@@ -17,8 +17,8 @@ namespace MathematicsOfDesign.ViewModel.Pages
     {
         #region Fields
 
-        private int _horizontalSize = 30;
-        private int _verticalSize = 30;
+        private int _horizontalSize = 27;
+        private int _verticalSize = 27;
         private int _points = 0;
 
         #endregion

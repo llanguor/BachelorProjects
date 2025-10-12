@@ -33,6 +33,16 @@ public partial class MainWindow : Window
 
             if (selectedTab.Content == SnowflakeFrame && SnowflakeFrame.Content == null)
                 SnowflakeFrame.Navigate(App.Container.Resolve<SnowflakePage>());
+
+            if (selectedTab.Content == ChaosFrame && ChaosFrame.Content == null)
+                ChaosFrame.Navigate(App.Container.Resolve<ChaosPage>());
         }
+    }
+
+    private void Button_Click(object sender, RoutedEventArgs e)
+    {
+        App.Container.Dispose();
+        
+
     }
 }
