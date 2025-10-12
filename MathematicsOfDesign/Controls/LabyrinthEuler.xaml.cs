@@ -94,6 +94,7 @@ namespace MathematicsOfDesign.Controls
             if (IsGameStarted)
                 EndGame();
 
+            LabyrinthHeight = 0;
             PlayerY = 1;
             PlayerX = 1;
             Points = 0;

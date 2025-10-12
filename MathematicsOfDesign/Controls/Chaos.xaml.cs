@@ -75,15 +75,6 @@ namespace MathematicsOfDesign.Controls
         #endregion
 
 
-        #region Methods
-
-
-
-
-
-        #endregion
-
-
         #region DependencyProperties
 
         public Brush ItemsBrush
@@ -105,14 +96,6 @@ namespace MathematicsOfDesign.Controls
 
 
         #endregion
-
-
-        #region DependencyProperties Callbacks
-
-
-
-        #endregion
-
 
         #region Nested
 

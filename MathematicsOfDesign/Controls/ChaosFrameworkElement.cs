@@ -97,6 +97,7 @@ namespace MathematicsOfDesign.Controls
             }
         }
 
+        private double _tempCirclePhase = 0;
         private void OnRendering(object? sender, EventArgs e)
         {
             var now = DateTime.Now;
@@ -141,21 +142,29 @@ namespace MathematicsOfDesign.Controls
                 }
             }
 
+            //Анимация нового шара
             if (IsCirclePickerOpen)
             {
-                if(_tempCircle.Radius >= 60)
-                {
-                    _tempCircleRadiusReverseDirection = true;
-                }
+                const double minRadius = 5;
+                const double maxRadius = 80;
+                const double baseSpeed = 0.039; 
+                const double k = 0.5;         
+                const double factor = 2.5; 
 
-                if(_tempCircle.Radius <= 5)
-                {
-                    _tempCircleRadiusReverseDirection = false;
-                }
+                // гипербола: чем больше шар, тем выше скорость (фаза крутится быстрее)
+                double hyperSpeed = baseSpeed * (1 + factor / ((maxRadius - _tempCircle.Radius) + k));
 
-                _tempCircle.Radius += 0.5 * (_tempCircleRadiusReverseDirection ? -1 : 1);
+                _tempCirclePhase += hyperSpeed;
+                if (_tempCirclePhase > Math.PI * 2)
+                    _tempCirclePhase -= Math.PI * 2;
 
+                // обратный синус (большой в центре, маленький по краям)
+                double sinValue = -Math.Sin(_tempCirclePhase);
+
+                // радиус с плавными колебаниями
+                _tempCircle.Radius = minRadius + (maxRadius - minRadius) * (0.5 + 0.5 * sinValue);
             }
+
 
             InvalidateVisual();
         }

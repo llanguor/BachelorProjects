@@ -49,7 +49,7 @@ namespace MathematicsOfDesign.Controls.Converters
         {
             var baseColor = ((SolidColorBrush)br).Color;
             const int max = 200;   
-            const int step = 4;     
+            const int step = 4;
 
             int r = Reflect(baseColor.R + step * id, max);
             int g = Reflect(baseColor.G + step * id, max);

@@ -24,6 +24,14 @@
 
             <TextBlock Text="Клеток по вертикали:" Margin="0,13,0,0"/>
             <TextBox Text="{Binding VerticalSize, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
+            <TextBlock Text="Палитра:" Margin="0,13,0,0"/>
+            <Grid HorizontalAlignment="Left"
+                  VerticalAlignment="Center" 
+                  Margin="0, 10, 0, 0">
+                <controls:ColorPicker 
+                    Fill="{Binding Fill, UpdateSourceTrigger=PropertyChanged, Mode=TwoWay}" 
+                   />
+            </Grid>
 
             <TextBlock 
                 Text="--- Количество очков ---" 
@@ -42,15 +50,15 @@
                 FontWeight="SemiBold"
                 />
         </StackPanel>
-        <ScrollViewer x:Name="labyrinthScrollViewer" 
-                      VerticalScrollBarVisibility="Hidden" 
-                      Grid.Column="2" >
-            <controls:LabyrinthEuler
-                x:Name="labyrinth"
-                EndGameCommand="{Binding EndGameCommand}"
-                VerticalSize="{Binding VerticalSize, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-                HorizontalSize="{Binding HorizontalSize, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-                Points="{Binding Points, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
-        </ScrollViewer>
+
+        <controls:LabyrinthEuler
+            
+            Grid.Column="2"
+            x:Name="labyrinth"
+            BorderColor="{Binding Fill, UpdateSourceTrigger=PropertyChanged}"
+            EndGameCommand="{Binding EndGameCommand}"
+            VerticalSize="{Binding VerticalSize, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+            HorizontalSize="{Binding HorizontalSize, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+            Points="{Binding Points, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
     </Grid>
 </Page>

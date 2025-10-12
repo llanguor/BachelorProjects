@@ -10,6 +10,7 @@ using System.Text;
 using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Input;
+using System.Windows.Media;
 
 namespace MathematicsOfDesign.ViewModel.Pages
 {
@@ -17,11 +18,14 @@ namespace MathematicsOfDesign.ViewModel.Pages
     {
         #region Fields
 
-        private int _horizontalSize = 33;
+        private Brush _fill = new SolidColorBrush(Color.FromRgb(40, 10, 42));
+        private bool _isColorPickerOpen;
+        private int _horizontalSize = 30;
         private int _verticalSize = 33;
         private int _points = 0;
 
         #endregion
+
 
         #region Constructor
 
@@ -36,6 +40,27 @@ namespace MathematicsOfDesign.ViewModel.Pages
 
 
         #region Properties
+
+        public Brush Fill
+        {
+            get => _fill;
+            set
+            {
+                _fill = value;
+                RaisePropertiesChanged(nameof(Fill));
+            }
+        }
+
+        public bool IsColorPickerOpen
+        {
+            get => _isColorPickerOpen;
+            set
+            {
+                _isColorPickerOpen = value;
+                RaisePropertiesChanged(nameof(IsColorPickerOpen));
+            }
+        }
+
 
         public int HorizontalSize
         {

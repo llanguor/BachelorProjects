@@ -5,6 +5,9 @@
     <Compile Update="Controls\Chaos.xaml.cs">
       <SubType>Code</SubType>
     </Compile>
+    <Compile Update="Controls\ColorPicker.xaml.cs">
+      <SubType>Code</SubType>
+    </Compile>
     <Compile Update="Controls\LabyrinthDFS.xaml.cs">
       <SubType>Code</SubType>
     </Compile>
@@ -23,6 +26,9 @@
   </ItemGroup>
   <ItemGroup>
     <Page Update="Controls\Chaos.xaml">
+      <SubType>Designer</SubType>
+    </Page>
+    <Page Update="Controls\ColorPicker.xaml">
       <SubType>Designer</SubType>
     </Page>
     <Page Update="Controls\LabyrinthDFS.xaml">

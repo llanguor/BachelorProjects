@@ -11,6 +11,9 @@
         FontSize="15">
     <Grid>
         <TabControl x:Name="Tabs">
+            <TabItem Header="StartPage">
+                <Frame x:Name="StartPageFrame"/>
+            </TabItem>
             <TabItem Header="3 Chaos">
                 <Frame x:Name="ChaosFrame"/>
             </TabItem>

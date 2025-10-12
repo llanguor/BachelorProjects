@@ -29,7 +29,7 @@
 
             <controls:ChaosFrameworkElement
                 IsCirclePickerOpen="{Binding IsCirclePickerOpen, UpdateSourceTrigger=PropertyChanged}"
-                TempCircleFill="{Binding Fill, UpdateSourceTrigger=PropertyChanged}">   
+                TempCircleFill="{Binding Fill, UpdateSourceTrigger=PropertyChanged}">
 
                 <controls:ChaosFrameworkElement.TempVectorX>
                     <MultiBinding Converter="{StaticResource MouseCordsToVectorConverter}" UpdateSourceTrigger="PropertyChanged">
@@ -45,15 +45,14 @@
                     </MultiBinding>
                 </controls:ChaosFrameworkElement.TempVectorY>
             </controls:ChaosFrameworkElement>
-
         </Grid>
-        
-        <!-- Popup выбора цвета -->
+
         <Grid HorizontalAlignment="Center"
               VerticalAlignment="Center" 
-              Margin="10" >
+              Margin="10"
+              Grid.Column="2">
             <Grid.RenderTransform>
-                <TranslateTransform X="-80"/>
+                <TranslateTransform X="-100"/>
             </Grid.RenderTransform>
             <Grid.Visibility>
                 <MultiBinding Converter="{StaticResource FromBoolConverter}">
@@ -70,48 +69,10 @@
                     </Binding>
                 </MultiBinding>
             </Grid.Visibility>
-            <Button x:Name="ColorButton"
-                    Width="30"
-                    Height="30"
-                    Background="{Binding Fill}"
-                    Command="{Binding ToggleColorPickerCommand}"
-                    BorderThickness="1"
-                    BorderBrush="Gray"/>
-
-            <Popup IsOpen="{Binding IsColorPickerOpen}"
-                   Placement="Bottom"
-                   StaysOpen="False"
-                   PlacementTarget="{Binding ElementName=ColorButton}"
-                   PopupAnimation="Slide"
-                   AllowsTransparency="True"
-                   VerticalOffset="2">
-                <Border Background="White"
-                        BorderBrush="Gray"
-                        BorderThickness="1"
-                        Padding="4"
-                        CornerRadius="4"
-                        SnapsToDevicePixels="True">
-                    <ItemsControl ItemsSource="{Binding AvailableColors}">
-                        <ItemsControl.ItemsPanel>
-                            <ItemsPanelTemplate>
-                                <UniformGrid Columns="3"/>
-                            </ItemsPanelTemplate>
-                        </ItemsControl.ItemsPanel>
-                        <ItemsControl.ItemTemplate>
-                            <DataTemplate>
-                                <Button Width="30"
-                                        Height="30"
-                                        Margin="3"
-                                        Background="{Binding}"
-                                        BorderBrush="Black"
-                                        BorderThickness="0.5"
-                                        Command="{Binding DataContext.SelectColorCommand, RelativeSource={RelativeSource AncestorType=Page}}"
-                                        CommandParameter="{Binding}"/>
-                            </DataTemplate>
-                        </ItemsControl.ItemTemplate>
-                    </ItemsControl>
-                </Border>
-            </Popup>
+            <controls:ColorPicker 
+                Fill="{Binding Fill, UpdateSourceTrigger=PropertyChanged, Mode=TwoWay}" 
+               />
         </Grid>
+
     </Grid>
 </Page>
