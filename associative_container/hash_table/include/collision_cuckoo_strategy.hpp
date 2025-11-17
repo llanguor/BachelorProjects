@@ -207,9 +207,6 @@ private:
                 continue;
             }
 
-            //can't do std::move because if an error occurs the original
-            //image of 'old_bits' will be changed. We can't restore it
-            //if 'else' block (repeated hash_reorder)
             auto insert_result = insert_item(old_bit->key,
                 tvalue(old_bit->value));
 
