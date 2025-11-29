@@ -36,13 +36,21 @@ public partial class MainWindow : Window
 
             if (selectedTab.Content == ChaosFrame && ChaosFrame.Content == null)
                 ChaosFrame.Navigate(App.Container.Resolve<ChaosPage>());
+
+            if (selectedTab.Content == VoronoiFrame && VoronoiFrame.Content == null)
+                VoronoiFrame.Navigate(App.Container.Resolve<VoronoiPage>());
+
+            if (selectedTab.Content == SierpinskiFrame && SierpinskiFrame.Content == null)
+                SierpinskiFrame.Navigate(App.Container.Resolve<SierpinskiPage>());
+
+            if (selectedTab.Content == MandelbrotFrame && MandelbrotFrame.Content == null)
+                MandelbrotFrame.Navigate(App.Container.Resolve<MandelbrotPage>());
+
+            if (selectedTab.Content == DeloneFrame && DeloneFrame.Content == null)
+                DeloneFrame.Navigate(App.Container.Resolve<DelonePage>());
+
+            if (selectedTab.Content == JuliaFrame && JuliaFrame.Content == null)
+                JuliaFrame.Navigate(App.Container.Resolve<JuliaPage>());
         }
-    }
-
-    private void Button_Click(object sender, RoutedEventArgs e)
-    {
-        App.Container.Dispose();
-        
-
     }
 }

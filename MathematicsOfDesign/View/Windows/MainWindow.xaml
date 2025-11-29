@@ -14,6 +14,21 @@
             <TabItem Header="StartPage">
                 <Frame x:Name="StartPageFrame"/>
             </TabItem>
+            <TabItem Header="5.2 Voronoi">
+                <Frame x:Name="VoronoiFrame"/>
+            </TabItem>
+            <TabItem Header="5.1 Delone">
+                <Frame x:Name="DeloneFrame"/>
+            </TabItem>
+            <TabItem Header="4.2 Sierpinski">
+                <Frame x:Name="SierpinskiFrame"/>
+            </TabItem>
+            <TabItem Header="4.1.2 Julia">
+                <Frame x:Name="JuliaFrame"/>
+            </TabItem>
+            <TabItem Header="4.1.1 Mandelbrot">
+                <Frame x:Name="MandelbrotFrame"/>
+            </TabItem>
             <TabItem Header="3 Chaos">
                 <Frame x:Name="ChaosFrame"/>
             </TabItem>

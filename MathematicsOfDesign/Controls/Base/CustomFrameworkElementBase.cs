@@ -58,10 +58,12 @@ public abstract class CustomFrameworkElementBase : FrameworkElement
     {
         using var dc = _drawingVisual.RenderOpen();
         
+        /*
         Pen axisPen = new Pen(Brushes.Gray, 1);
         dc.DrawLine(axisPen, new Point(0, CenterY), new Point(Width, CenterY));
         dc.DrawLine(axisPen, new Point(CenterX, 0), new Point(CenterX, Height));
-        
+        */
+
         Draw(dc);
     }
 

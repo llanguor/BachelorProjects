@@ -147,12 +147,12 @@ namespace MathematicsOfDesign.Controls
             {
                 const double minRadius = 5;
                 const double maxRadius = 80;
-                const double baseSpeed = 0.039; 
-                const double k = 0.5;         
-                const double factor = 2.5; 
+                const double baseSpeed = 0.039;
+                const double k = 0.5;
+                const double factor = 2.5;
 
                 // гипербола: чем больше шар, тем выше скорость (фаза крутится быстрее)
-                double hyperSpeed = baseSpeed * (1 + factor / ((maxRadius - _tempCircle.Radius) + k));
+                double hyperSpeed = baseSpeed * (1 + factor / (maxRadius - _tempCircle.Radius + k));
 
                 _tempCirclePhase += hyperSpeed;
                 if (_tempCirclePhase > Math.PI * 2)
@@ -169,14 +169,14 @@ namespace MathematicsOfDesign.Controls
             InvalidateVisual();
         }
 
-      
+
         private void HandleCollision(Circle c1, Circle c2)
         {
             Vector delta = new Vector(c2.X - c1.X, c2.Y - c1.Y);
             double distance = delta.Length;
 
-            if (distance == 0) 
-                return; 
+            if (distance == 0)
+                return;
 
             double minDist = c1.Radius + c2.Radius;
             if (distance < minDist)
@@ -199,8 +199,8 @@ namespace MathematicsOfDesign.Controls
                 Vector x1 = new Vector(c1.X, c1.Y);
                 Vector x2 = new Vector(c2.X, c2.Y);
 
-                Vector v1New = v1 - (2 * m2 / (m1 + m2)) * Vector.Multiply(v1 - v2, x1 - x2) / ((x1 - x2).LengthSquared) * (x1 - x2);
-                Vector v2New = v2 - (2 * m1 / (m1 + m2)) * Vector.Multiply(v2 - v1, x2 - x1) / ((x2 - x1).LengthSquared) * (x2 - x1);
+                Vector v1New = v1 - 2 * m2 / (m1 + m2) * Vector.Multiply(v1 - v2, x1 - x2) / (x1 - x2).LengthSquared * (x1 - x2);
+                Vector v2New = v2 - 2 * m1 / (m1 + m2) * Vector.Multiply(v2 - v1, x2 - x1) / (x2 - x1).LengthSquared * (x2 - x1);
 
                 c1.Speed = v1New;
                 c2.Speed = v2New;
@@ -275,7 +275,7 @@ namespace MathematicsOfDesign.Controls
             }
 
             chaos._tempCircle.Fill = (Brush)eventArgs.NewValue;
-          }
+        }
 
         public bool IsCirclePickerOpen
         {
@@ -304,7 +304,7 @@ namespace MathematicsOfDesign.Controls
 
             if ((bool)eventArgs.NewValue)
             {
-                
+
             }
             else
             {

@@ -123,6 +123,11 @@ public partial class App : Application
         Container.Register<LabyrinthDFSPage>(Reuse.Singleton);
         Container.Register<LabyrinthEulerPage>(Reuse.Singleton);
         Container.Register<ChaosPage>(Reuse.Singleton);
+        Container.Register<DelonePage>(Reuse.Singleton);
+        Container.Register<JuliaPage>(Reuse.Singleton);
+        Container.Register<MandelbrotPage>(Reuse.Singleton);
+        Container.Register<SierpinskiPage>(Reuse.Singleton);
+        Container.Register<VoronoiPage>(Reuse.Singleton);
         return this;
     }
 
@@ -133,6 +138,11 @@ public partial class App : Application
         Container.Register<LabyrinthDFSPageViewModel>(Reuse.Singleton);
         Container.Register<LabyrinthEulerPageViewModel>(Reuse.Singleton);
         Container.Register<ChaosPageViewModel>(Reuse.Singleton);
+        Container.Register<DelonePageViewModel>(Reuse.Singleton);
+        Container.Register<JuliaPageViewModel>(Reuse.Singleton);
+        Container.Register<MandelbrotPageViewModel>(Reuse.Singleton);
+        Container.Register<SierpinskiPageViewModel>(Reuse.Singleton);
+        Container.Register<VoronoiPageViewModel>(Reuse.Singleton);
         return this;
     }
 

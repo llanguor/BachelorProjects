@@ -17,10 +17,25 @@
     <Compile Update="View\Pages\ChaosPage.xaml.cs">
       <SubType>Code</SubType>
     </Compile>
+    <Compile Update="View\Pages\DelonePage.xaml.cs">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Update="View\Pages\JuliaPage.xaml.cs">
+      <SubType>Code</SubType>
+    </Compile>
     <Compile Update="View\Pages\LabyrinthDFSPage.xaml.cs">
       <SubType>Code</SubType>
     </Compile>
     <Compile Update="View\Pages\LabyrinthEulerPage.xaml.cs">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Update="View\Pages\MandelbrotPage.xaml.cs">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Update="View\Pages\SierpinskiPage.xaml.cs">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Update="View\Pages\VoronoiPage.xaml.cs">
       <SubType>Code</SubType>
     </Compile>
   </ItemGroup>
@@ -40,10 +55,25 @@
     <Page Update="View\Pages\ChaosPage.xaml">
       <SubType>Designer</SubType>
     </Page>
+    <Page Update="View\Pages\DelonePage.xaml">
+      <SubType>Designer</SubType>
+    </Page>
+    <Page Update="View\Pages\JuliaPage.xaml">
+      <SubType>Designer</SubType>
+    </Page>
     <Page Update="View\Pages\LabyrinthDFSPage.xaml">
       <SubType>Designer</SubType>
     </Page>
     <Page Update="View\Pages\LabyrinthEulerPage.xaml">
+      <SubType>Designer</SubType>
+    </Page>
+    <Page Update="View\Pages\MandelbrotPage.xaml">
+      <SubType>Designer</SubType>
+    </Page>
+    <Page Update="View\Pages\SierpinskiPage.xaml">
+      <SubType>Designer</SubType>
+    </Page>
+    <Page Update="View\Pages\VoronoiPage.xaml">
       <SubType>Designer</SubType>
     </Page>
   </ItemGroup>

@@ -11,15 +11,15 @@ public class SnowflakeFrameworkElement : CustomFrameworkElementBase
     {
         AnimateStart(new TimeSpan(0, 0, 0, 2, 0));
     }
-    
+
     #region Methods
-    protected override void Draw( 
+    protected override void Draw(
         DrawingContext dc)
     {
         Pen pen = new Pen(Brushes.Blue, 1);
-        var angle = Convert.ToInt32(360/(AxisCount*2));
-       
-        for(int i = 0; i < LinesCount; ++i)
+        var angle = Convert.ToInt32(360 / (AxisCount * 2));
+
+        for (int i = 0; i < LinesCount; ++i)
         {
             DrawStar(dc, angle, ref pen);
         }
@@ -32,7 +32,7 @@ public class SnowflakeFrameworkElement : CustomFrameworkElementBase
        )
     {
         var radiusMax = (int)MaxSquareSize / 2;
-        int[] radiuses = 
+        int[] radiuses =
         {
             _random.Next(0, radiusMax),
             _random.Next(0, radiusMax)
@@ -41,25 +41,25 @@ public class SnowflakeFrameworkElement : CustomFrameworkElementBase
         var phi = 0;
         var i = 1;
         var startCords = MathMethods.PolarToCartesian(radiuses[i], phi);
-        var startPoint = new Point(startCords.Item1+CenterX, startCords.Item2+CenterY);
-        
+        var startPoint = new Point(startCords.Item1 + CenterX, startCords.Item2 + CenterY);
+
         while (phi < 360)
         {
-            i = ++i%2;
-            phi+= angle;
+            i = ++i % 2;
+            phi += angle;
             var endCords = MathMethods.PolarToCartesian(radiuses[i], phi);
-            var endPoint = new Point(endCords.Item1+CenterX, endCords.Item2+CenterY);
-            
+            var endPoint = new Point(endCords.Item1 + CenterX, endCords.Item2 + CenterY);
+
             dc.DrawLine(pen, startPoint, endPoint);
             startPoint = endPoint;
         }
     }
 
     #endregion
-    
-    
+
+
     #region DependencyProperty
-    
+
     public int LinesCount
     {
         get =>
@@ -92,7 +92,7 @@ public class SnowflakeFrameworkElement : CustomFrameworkElementBase
             typeof(SnowflakeFrameworkElement),
             new PropertyMetadata(10, PropertyChangedCallback));
 
-    
+
     private static void PropertyChangedCallback(DependencyObject dependencyObject, DependencyPropertyChangedEventArgs eventArgs)
     {
         if (dependencyObject is not SnowflakeFrameworkElement element)
@@ -102,6 +102,6 @@ public class SnowflakeFrameworkElement : CustomFrameworkElementBase
 
         element.DrawWithAxis();
     }
-    
+
     #endregion
 }

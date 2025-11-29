@@ -6,15 +6,15 @@ using MathematicsOfDesign.Methods;
 
 namespace MathematicsOfDesign.Elements;
 
-public class SpiralFrameworkElement: CustomFrameworkElementBase
+public class SpiralFrameworkElement : CustomFrameworkElementBase
 {
     #region Fields
 
     private double _angleRotateStart = 0;
     private double _radiusRotateDelta = 0;
-    
+
     #endregion
-    
+
     #region Constructors
 
     public SpiralFrameworkElement()
@@ -23,7 +23,7 @@ public class SpiralFrameworkElement: CustomFrameworkElementBase
     }
 
     #endregion
-    
+
     #region Methods
 
     protected override void Draw(
@@ -31,48 +31,25 @@ public class SpiralFrameworkElement: CustomFrameworkElementBase
     {
         Pen pen = new Pen(Brushes.Green, 2);
         Brush brush = Brushes.Green;
-        
-        _angleRotateStart = (_angleRotateStart + 0.7) %720;
+
+        _angleRotateStart = (_angleRotateStart + 0.7) % 720;
 
         double circleCount = 10;
-        double angleRotateDelta = 360/(circleCount+1.0/2);
+        double angleRotateDelta = 360 / (circleCount + 1.0 / 2);
         double radiusRotate = _radiusRotateDelta;
         double angleRotate = _angleRotateStart;
-        
+
         for (int i = 0; radiusRotate <= Width; ++i)
         {
-            angleRotate+=angleRotateDelta;
+            angleRotate += angleRotateDelta;
             radiusRotate = Math.Pow(2, MathMethods.DegToRad(angleRotate) / (2 * Math.PI));
             var circleRadius = 0.3 * radiusRotate;
-            
+
             var coord = MathMethods.PolarToCartesian(radiusRotate, angleRotate);
-            var circleCenter = new Point(coord.Item1+CenterX, coord.Item2+CenterY);
+            var circleCenter = new Point(coord.Item1 + CenterX, coord.Item2 + CenterY);
             dc.DrawEllipse(brush, pen, circleCenter, circleRadius, circleRadius);
         }
 
-    }
-    
-    static int CountCircles(double R, double r0, double k)
-    {
-        double angleSum = 0;
-        int N = 0;
-        double r = r0;
-
-        while (true)
-        {
-            if (r > R) 
-                break;
-
-            double theta = 2 * Math.Asin(r / R); 
-            if (angleSum + theta > 2 * Math.PI)
-                break;
-
-            angleSum += theta;
-            N++;
-            r *= k; 
-        }
-
-        return N;
     }
 
     #endregion
