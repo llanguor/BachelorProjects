@@ -90,7 +90,6 @@ if not os.path.exists(output_file):
 
 # ----------------------------------------
 # Основная обработка
-# ----------------------------------------
 
 with ThreadPoolExecutor(max_threads) as executor:
     future_to_url = {

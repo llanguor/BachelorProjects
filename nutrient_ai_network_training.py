@@ -1,145 +1,68 @@
 import pandas as pd
-import requests
-from concurrent.futures import ThreadPoolExecutor, as_completed
-import os
+import numpy as np
+from tensorflow.keras.models import Model
+from tensorflow.keras.layers import Input, Embedding, LSTM, Dense, GlobalAveragePooling1D
+from tensorflow.keras.preprocessing.text import Tokenizer
+from tensorflow.keras.preprocessing.sequence import pad_sequences
+from sklearn.model_selection import train_test_split
+from sklearn.preprocessing import MinMaxScaler
+import openpyxl
 
-input_file = "products.tsv"
-output_file = "kbju_output.xlsx"
-error_log_file = "kbju_errors.log"
 
-df = pd.read_csv(input_file, sep="\t")
+def train():
 
-results = []
-errors = []
+    # ------------------------
+    # 1. Загрузка данных
+    df = pd.read_excel("data.xlsx", engine="openpyxl")
+    df = df.dropna()  # убираем пустые строки
 
-def clean_value(value, max_value):
-    try:
-        value = float(value)
-        if value < 0 or value > max_value:
-            return 0
-        return value
-    except:
-        return 0
+    # ------------------------
+    # 2. Подготовка текста
+    MAX_WORDS = 10000  # размер словаря
+    MAX_LEN = 10       # максимальная длина последовательности
 
-def process_url(url):
-    url = str(url).strip()
-    try:
-        if "/product/" not in url:
-            return None, url
+    tokenizer = Tokenizer(num_words=MAX_WORDS, oov_token="<OOV>")
+    tokenizer.fit_on_texts(df['Name'])
+    X_seq = tokenizer.texts_to_sequences(df['Name'])
+    X_padded = pad_sequences(X_seq, maxlen=MAX_LEN, padding='post')
 
-        barcode = url.split("/product/")[1].split("/")[0]
-        json_url = f"https://world.openfoodfacts.org/api/v0/product/{barcode}.json"
+    # ------------------------
+    # 3. Подготовка выходных данных
+    y = df[['Energy', 'Protein', 'Fat', 'Carb']].values
 
-        response = requests.get(json_url, timeout=5)
-        response.raise_for_status()
-        data = response.json()
+    # Масштабируем выход (рекомендуется для регрессии)
+    scaler = MinMaxScaler()
+    y_scaled = scaler.fit_transform(y)
 
-        if data.get('status') == 1:
-            product = data['product']
-            name = product.get('product_name', '')
-            nutriments = product.get('nutriments', {})
+    # ------------------------
+    # 4. Разделяем данные на train/test
+    X_train, X_test, y_train, y_test = train_test_split(X_padded, y_scaled, test_size=0.1, random_state=42)
 
-            # Энергия: сначала kcal, иначе конвертируем kJ
-            if 'energy-kcal_100g' in nutriments:
-                energy = clean_value(nutriments.get('energy-kcal_100g', 0), 1500)
-            else:
-                energy_kj = clean_value(nutriments.get('energy_100g', 0), 1500)
-                energy = round(energy_kj / 4.184, 2)
+    # ------------------------
+    # 5. Строим модель
+    input_layer = Input(shape=(MAX_LEN,))
+    x = Embedding(input_dim=MAX_WORDS, output_dim=64, input_length=MAX_LEN)(input_layer)
+    x = LSTM(64, return_sequences=True)(x)
+    x = GlobalAveragePooling1D()(x)
+    x = Dense(64, activation='relu')(x)
+    output_layer = Dense(4, activation='linear')(x)  # 4 выхода: Energy, Protein, Fats, Carbs
 
-            protein = clean_value(nutriments.get('proteins_100g', 0), 100)
-            fat = clean_value(nutriments.get('fat_100g', 0), 100)
-            carb = clean_value(nutriments.get('carbohydrates_100g', 0), 100)
+    model = Model(inputs=input_layer, outputs=output_layer)
+    model.compile(optimizer='adam', loss='mse', metrics=['mae'])
 
-            return [name, energy, protein, fat, carb, url], None
-        else:
-            return None, url
-    except Exception:
-        return None, url
+    model.summary()
 
-# Количество потоков
-max_threads = 10
-columns = ['Name', 'Energy', 'Protein', 'Fat', 'Carb', 'URL']
+    # ------------------------
+    # 6. Обучение
+    history = model.fit(
+        X_train, y_train,
+        validation_data=(X_test, y_test),
+        epochs=30,
+        batch_size=32
+    )
 
-# ----------------------------------------
-# 🟩 Новый функционал: резюмирование работы
-# ----------------------------------------
+    # ------------------------
+    # 7. Сохранение модели
+    model.save("kbju_model.keras")
 
-already_processed = set()
-
-if os.path.exists(output_file):
-    try:
-        df_done = pd.read_excel(output_file)
-        if 'URL' in df_done:
-            already_processed = set(df_done['URL'].astype(str))
-            print(f"Найдено уже обработанных ссылок: {len(already_processed)}")
-    except Exception as e:
-        print("Не удалось прочитать существующий XLSX:", e)
-
-# Фильтруем входной файл
-df['url'] = df['url'].astype(str)
-df_to_process = df[~df['url'].isin(already_processed)]
-
-print(f"Всего ссылок во входном файле: {len(df)}")
-print(f"Осталось обработать: {len(df_to_process)}")
-
-# Начальный count включает уже сделанные
-count = len(already_processed)
-
-# Создаем пустой Excel-файл, если его нет
-if not os.path.exists(output_file):
-    pd.DataFrame(columns=columns).to_excel(output_file, index=False)
-
-# ----------------------------------------
-# Основная обработка
-# ----------------------------------------
-
-with ThreadPoolExecutor(max_threads) as executor:
-    future_to_url = {
-        executor.submit(process_url, row['url']): row['url']
-        for _, row in df_to_process.iterrows()
-    }
-
-    for future in as_completed(future_to_url):
-        try:
-            result, error = future.result()
-        except Exception:
-            error = future_to_url[future]
-            result = None
-
-        count += 1
-
-        if result:
-            results.append(result)
-        if error:
-            errors.append(error)
-
-        # Сохраняем каждые 100 новых обработанных ссылок
-        if count % 100 == 0 and results:
-            df_chunk = pd.DataFrame(results, columns=columns)
-            with pd.ExcelWriter(output_file, mode='a', if_sheet_exists='overlay', engine='openpyxl') as writer:
-                startrow = writer.sheets['Sheet1'].max_row if 'Sheet1' in writer.sheets else 0
-                df_chunk.to_excel(writer, index=False, header=False, startrow=startrow)
-
-            results = []
-            print(f"Links saved: {count}")
-
-        if count % 10000 == 0:
-            backup_file = f"kbju_backup_{count}.xlsx"
-            df_backup = pd.DataFrame(results, columns=columns)
-            if not os.path.exists(output_file):
-                df_backup.to_excel(backup_file, index=False)
-                print(f"Backup created: {backup_file}")
-
-# Финальное сохранение
-if results:
-    df_chunk = pd.DataFrame(results, columns=columns)
-    with pd.ExcelWriter(output_file, mode='a', if_sheet_exists='overlay', engine='openpyxl') as writer:
-        startrow = writer.sheets['Sheet1'].max_row if 'Sheet1' in writer.sheets else 0
-        df_chunk.to_excel(writer, index=False, header=False, startrow=startrow)
-
-# Логируем ошибки
-with open(error_log_file, "w", encoding="utf-8") as f:
-    for e in errors:
-        f.write(f"{e}\n")
-
-print("Готово! XLSX и лог ошибок сохранены.")
+train()
